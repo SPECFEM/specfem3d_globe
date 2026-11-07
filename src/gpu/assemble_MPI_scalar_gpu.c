@@ -74,7 +74,20 @@ void FC_FUNC_(transfer_boun_pot_from_device,
 
   if (*FORWARD_OR_ADJOINT == 1) {
     accel = mp->d_accel_outer_core;
-    buffer = mp->d_send_accel_buffer_outer_core;
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the received buffer is already on the device
+#ifdef USE_OPENCL
+      if (run_opencl) { exit_on_error("Error invalid GPU_USE_DEVICE_MPI_BUFFERS in transfer_boun_pot_from_device() routine"); }
+#endif
+#ifdef USE_CUDA
+      if (run_cuda) { buffer.cuda = send_buffer; }
+#endif
+#ifdef USE_HIP
+      if (run_hip) { buffer.hip = send_buffer; }
+#endif
+    } else {
+      buffer = mp->d_send_accel_buffer_outer_core;
+    }
     if (mp->use_cuda_aware_mpi){
       // CUDA-aware MPI (buffer allocated on device)
       h_buffer = send_buffer;
@@ -87,7 +100,20 @@ void FC_FUNC_(transfer_boun_pot_from_device,
     // debug
     DEBUG_BACKWARD_ASSEMBLY_OC ();
     accel = mp->d_b_accel_outer_core;
-    buffer = mp->d_b_send_accel_buffer_outer_core;
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the received buffer is already on the device
+#ifdef USE_OPENCL
+      if (run_opencl) { exit_on_error("Error invalid GPU_USE_DEVICE_MPI_BUFFERS in transfer_boun_pot_from_device() routine"); }
+#endif
+#ifdef USE_CUDA
+      if (run_cuda) { buffer.cuda = send_buffer; }
+#endif
+#ifdef USE_HIP
+      if (run_hip) { buffer.hip = send_buffer; }
+#endif
+    } else {
+      buffer = mp->d_b_send_accel_buffer_outer_core;
+    }
     if (mp->use_cuda_aware_mpi){
       // CUDA-aware MPI (buffer allocated on device)
       h_buffer = send_buffer;
@@ -276,13 +302,39 @@ void FC_FUNC_ (transfer_asmbl_pot_to_device,
 
   if (*FORWARD_OR_ADJOINT == 1) {
     accel = mp->d_accel_outer_core;
-    buffer = mp->d_send_accel_buffer_outer_core;
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the received buffer is already on the device
+#ifdef USE_OPENCL
+      if (run_opencl) { exit_on_error("Error invalid GPU_USE_DEVICE_MPI_BUFFERS in transfer_asmbl_pot_to_device() routine"); }
+#endif
+#ifdef USE_CUDA
+      if (run_cuda) { buffer.cuda = buffer_recv_scalar; }
+#endif
+#ifdef USE_HIP
+      if (run_hip) { buffer.hip = buffer_recv_scalar; }
+#endif
+    } else {
+      buffer = mp->d_send_accel_buffer_outer_core;
+    }
   } else {
     // backward fields
     // debug
     DEBUG_BACKWARD_ASSEMBLY_OC ();
     accel = mp->d_b_accel_outer_core;
-    buffer = mp->d_b_send_accel_buffer_outer_core;
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the received buffer is already on the device
+#ifdef USE_OPENCL
+      if (run_opencl) { exit_on_error("Error invalid GPU_USE_DEVICE_MPI_BUFFERS in transfer_asmbl_pot_to_device() routine"); }
+#endif
+#ifdef USE_CUDA
+      if (run_cuda) { buffer.cuda = buffer_recv_scalar; }
+#endif
+#ifdef USE_HIP
+      if (run_hip) { buffer.hip = buffer_recv_scalar; }
+#endif
+    } else {
+      buffer = mp->d_b_send_accel_buffer_outer_core;
+    }
   }
 
 #ifdef USE_OPENCL
