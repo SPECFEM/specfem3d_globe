@@ -437,6 +437,15 @@ typedef double realw;
 #define GPU_USE_DEVICE_MPI_BUFFERS 1
 #endif
 
+// explicit switch for the device-to-device copies that CUDA-aware MPI uses to move
+// staging-buffer data into the Fortran MPI buffers. Set to 0 to skip these copies
+// (benchmarking / T7 removal), but keep it at 1 when the buffers are still staged.
+#if defined(USE_OPENCL)
+#define GPU_USE_DEVICE_MPI_BUFFER_COPY 1
+#else
+#define GPU_USE_DEVICE_MPI_BUFFER_COPY 1
+#endif
+
 /*----------------------------------------------------------------------------------------------- */
 
 // kernel block size for updating displacements/potential (Newmark time scheme)
