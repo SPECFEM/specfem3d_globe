@@ -832,7 +832,8 @@
 #endif
 
   ! overall stats
-  real(kind=CUSTOM_REAL) :: alphav_max,alphah_max,betav_max,betah_max,eta_kl_max,rho_max,Gc_prime_max,Gs_prime_max,cijkl_max
+  real(kind=CUSTOM_REAL) :: alphav_max,alphah_max,betav_max,betah_max,eta_kl_max,Gc_prime_max,Gs_prime_max,cijkl_max
+  real(kind=CUSTOM_REAL) :: rho_max,rhonotprime_max,alpha_max,beta_max
 
   ! checks if anything to do
   if (.not. ANISOTROPIC_KL) return
@@ -1305,19 +1306,31 @@
     !call max_all_cr(maxval(bulk_betav_kl_crust_mantle),bulk_betav_max)
     !call max_all_cr(maxval(bulk_betah_kl_crust_mantle),bulk_betah_max)
     ! isotropic
-    !call max_all_cr(maxval(alpha_kl_crust_mantle),alpha_max)
-    !call max_all_cr(maxval(beta_kl_crust_mantle),beta_max)
+    call max_all_cr(maxval(alpha_kl_crust_mantle),alpha_max)
+    call max_all_cr(maxval(beta_kl_crust_mantle),beta_max)
     !call max_all_cr(maxval(bulk_beta_kl_crust_mantle),bulk_beta_max)
-
+    ! primary
+    call max_all_cr(maxval(rhonotprime_kl_crust_mantle),rhonotprime_max)
+    
     ! user output
     if (myrank == 0) then
       write(IMAIN,*) 'crust/mantle kernels: transverse isotropic'
+      write(IMAIN,*) '  tiso parameters (rho_prime,alpha_v,alpha_h,beta_v,beta_h,eta):'
       write(IMAIN,*) '  maximum value of rho kernel        = ',rho_max
       write(IMAIN,*) '  maximum value of alphav kernel     = ',alphav_max
       write(IMAIN,*) '  maximum value of alphah kernel     = ',alphah_max
       write(IMAIN,*) '  maximum value of betav kernel      = ',betav_max
       write(IMAIN,*) '  maximum value of betah kernel      = ',betah_max
       write(IMAIN,*) '  maximum value of eta kernel        = ',eta_kl_max
+      write(IMAIN,*)
+      ! isotropic
+      write(IMAIN,*) '  iso parameters (rho_prime,alpha,beta):'
+      write(IMAIN,*) '  maximum value of alpha kernel      = ',alpha_max
+      write(IMAIN,*) '  maximum value of beta kernel       = ',beta_max
+      write(IMAIN,*)
+      ! primary rho kernel
+      write(IMAIN,*) '  primary:'
+      write(IMAIN,*) '  maximum value of rho (not prime) kernel = ',rhonotprime_max
       write(IMAIN,*)
       call flush_IMAIN()
     endif
@@ -1338,10 +1351,17 @@
     !call max_all_cr(maxval(bulk_c_kl_crust_mantle),bulk_c_max)
     !call max_all_cr(maxval(bulk_betav_kl_crust_mantle),bulk_betav_max)
     !call max_all_cr(maxval(bulk_betah_kl_crust_mantle),bulk_betah_max)
+    ! isotropic
+    call max_all_cr(maxval(alpha_kl_crust_mantle),alpha_max)
+    call max_all_cr(maxval(beta_kl_crust_mantle),beta_max)
+    !call max_all_cr(maxval(bulk_beta_kl_crust_mantle),bulk_beta_max)
+    ! primary
+    call max_all_cr(maxval(rhonotprime_kl_crust_mantle),rhonotprime_max)
 
     ! user output
     if (myrank == 0) then
       write(IMAIN,*) 'crust/mantle kernels: azimuthal anisotropic'
+      write(IMAIN,*) '  azi parameters (rho_prime,alpha_v,alpha_h,beta_v,beta_h,eta,G_c,G_s):'
       write(IMAIN,*) '  maximum value of rho kernel        = ',rho_max
       write(IMAIN,*) '  maximum value of alphav kernel     = ',alphav_max
       write(IMAIN,*) '  maximum value of alphah kernel     = ',alphah_max
@@ -1351,6 +1371,15 @@
       write(IMAIN,*)
       write(IMAIN,*) '  maximum value of Gc prime kernel   = ',Gc_prime_max
       write(IMAIN,*) '  maximum value of Gs prime kernel   = ',Gs_prime_max
+      write(IMAIN,*)
+      ! isotropic
+      write(IMAIN,*) '  iso parameters (rho_prime,alpha,beta):'
+      write(IMAIN,*) '  maximum value of alpha kernel      = ',alpha_max
+      write(IMAIN,*) '  maximum value of beta kernel       = ',beta_max
+      write(IMAIN,*)
+      ! primary rho kernel
+      write(IMAIN,*) '  primary:'
+      write(IMAIN,*) '  maximum value of rho (not prime) kernel = ',rhonotprime_max
       write(IMAIN,*)
       call flush_IMAIN()
     endif
@@ -1658,7 +1687,7 @@
   real(kind=CUSTOM_REAL), dimension(:,:,:,:),allocatable :: &
     bulk_c_kl_crust_mantle,bulk_beta_kl_crust_mantle
 
-  real(kind=CUSTOM_REAL) :: rho_max,kappa_max,mu_max
+  real(kind=CUSTOM_REAL) :: rho_max,rhoprime_max,kappa_max,mu_max,alpha_max,beta_max
 
   ! checks if anything to do
   if (ANISOTROPIC_KL) return
@@ -1733,16 +1762,28 @@
   enddo
 
   ! isotropic kernels
+  ! parameterization (rho,kappa,mu)
   call max_all_cr(maxval(rhonotprime_kl_crust_mantle),rho_max)
   call max_all_cr(maxval(kappa_kl_crust_mantle),kappa_max)
   call max_all_cr(maxval(mu_kl_crust_mantle),mu_max)
+  ! parameterization (rho',alpha,beta)
+  call max_all_cr(maxval(alpha_kl_crust_mantle),alpha_max)
+  call max_all_cr(maxval(beta_kl_crust_mantle),beta_max)
+  call max_all_cr(maxval(rho_kl_crust_mantle),rhoprime_max)
 
   ! user output
   if (myrank == 0) then
     write(IMAIN,*) 'crust/mantle kernels: isotropic'
+    write(IMAIN,*) '  primary parameters (rho,kappa,mu):'
     write(IMAIN,*) '  maximum value of rho kernel        = ',rho_max
     write(IMAIN,*) '  maximum value of kappa kernel      = ',kappa_max
     write(IMAIN,*) '  maximum value of mu kernel         = ',mu_max
+    write(IMAIN,*)
+    ! isotropic
+    write(IMAIN,*) '  iso parameters (rho_prime,alpha,beta):'
+    write(IMAIN,*) '  maximum value of rho prime kernel  = ',rhoprime_max
+    write(IMAIN,*) '  maximum value of alpha kernel      = ',alpha_max
+    write(IMAIN,*) '  maximum value of beta kernel       = ',beta_max
     write(IMAIN,*)
     call flush_IMAIN()
   endif
