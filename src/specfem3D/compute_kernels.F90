@@ -1002,7 +1002,7 @@
   !
   ! i==5, j: 5 to 6
   !prod(19) = 4._CUSTOM_REAL * eps(5) * b_eps(5)                         ! i == 5, j == 5: c55
-  !prod(20) = 4._CUSTOM_REAL * (eps(5) * b_eps(6) + eps(6) * b_eps(4))
+  !prod(20) = 4._CUSTOM_REAL * (eps(5) * b_eps(6) + eps(6) * b_eps(5))
   !
   ! i==6, j: 6 to 6
   !prod(21) = 4._CUSTOM_REAL * eps(6) * b_eps(6)                         ! i == 6, j == 6: c66
