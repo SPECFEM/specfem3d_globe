@@ -1311,7 +1311,7 @@
     !call max_all_cr(maxval(bulk_beta_kl_crust_mantle),bulk_beta_max)
     ! primary
     call max_all_cr(maxval(rhonotprime_kl_crust_mantle),rhonotprime_max)
-    
+
     ! user output
     if (myrank == 0) then
       write(IMAIN,*) 'crust/mantle kernels: transverse isotropic'

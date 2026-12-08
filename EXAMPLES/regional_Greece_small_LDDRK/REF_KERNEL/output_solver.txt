@@ -69,7 +69,7 @@
 
    reading in Stacey databases...
 
- Elapsed time for reading mesh in seconds =    3.17309983E-02
+ Elapsed time for reading mesh in seconds =    3.49229984E-02
 
  adjacency:
    total number of elements in this slice =         2240
@@ -80,7 +80,7 @@
    maximum neighbors found per element =           37 (should be 37 for globe meshes)
    total number of neighbors           =        48956
 
-   Elapsed time for detection of neighbors in seconds =    1.9419999999999993E-003
+   Elapsed time for detection of neighbors in seconds =    2.13699997E-03
 
  kd-tree:
    total data points:        60480
@@ -89,7 +89,7 @@
    actual        number of nodes:       120959
                 tree memory size:    3.69137573     MB
    maximum depth   :           23
-   creation timing :    1.31869987E-02 (s)
+   creation timing :    1.24519989E-02 (s)
 
 
  sources:           1
@@ -137,7 +137,7 @@
  maximum error in location of the sources:    7.90811264E-13  km
 
 
- Elapsed time for detection of sources in seconds =    3.8499999999999646E-004
+ Elapsed time for detection of sources in seconds =    8.90999974E-04
 
  End of source detection - done
 
@@ -183,7 +183,7 @@
 
  maximum error in location of all the receivers:    1.27514481E-12  km
 
- Elapsed time for receiver detection in seconds =    7.6199999999999879E-004
+ Elapsed time for receiver detection in seconds =    1.04200002E-03
 
  End of receiver detection - done
 
@@ -264,12 +264,12 @@
    fused arrays done
    bandwidth test (STREAM TRIAD):
       memory accesses =    5.25822830     MB
-      timing  min/max =    6.19999992E-05 s /    7.89999976E-05 s
-      timing      avg =    6.75999981E-05 s
-      bandwidth       =    75.9613724     GB/s
+      timing  min/max =    6.60000005E-05 s /    7.79999973E-05 s
+      timing      avg =    7.11999965E-05 s
+      bandwidth       =    72.1206284     GB/s
 
 
- Elapsed time for preparing timerun in seconds =    6.82670027E-02
+ Elapsed time for preparing timerun in seconds =    8.35440010E-02
 
 
  time loop:
@@ -313,20 +313,20 @@
  Time steps remaining =          595
 
  Time step for back propagation #          200
- Max norm displacement vector U in solid in all slices for back prop.(m) =    2.43412750E-03
- Max non-dimensional potential Ufluid in fluid in all slices for back prop.=    5.24085626E-42
+ Max norm displacement vector U in solid in all slices for back prop.(m) =    2.43412796E-03
+ Max non-dimensional potential Ufluid in fluid in all slices for back prop.=    5.28709911E-42
  Time steps done =          200  out of          600
  Time steps remaining =          400
 
  Time step for back propagation #          400
- Max norm displacement vector U in solid in all slices for back prop.(m) =    2.45343382E-03
+ Max norm displacement vector U in solid in all slices for back prop.(m) =    2.45343335E-03
  Max non-dimensional potential Ufluid in fluid in all slices for back prop.=    4.00076738E-30
  Time steps done =          400  out of          600
  Time steps remaining =          200
 
  Time step for back propagation #          600
- Max norm displacement vector U in solid in all slices for back prop.(m) =    2.47523515E-03
- Max non-dimensional potential Ufluid in fluid in all slices for back prop.=    7.09622687E-25
+ Max norm displacement vector U in solid in all slices for back prop.(m) =    2.47523468E-03
+ Max non-dimensional potential Ufluid in fluid in all slices for back prop.=    7.09624413E-25
  Time steps done =          600  out of          600
  Time steps remaining =            0
 
@@ -336,17 +336,17 @@
  Max non-dimensional potential Ufluid in fluid in all slices for adjoint prop. =    0.00000000
  Max of strain, eps_trace_over_3_crust_mantle =   0.00000000
  Max of strain, epsilondev_crust_mantle  =   0.00000000
- Elapsed time in seconds =    30.4609814
- Elapsed time in hh:mm:ss =      0 h 00 m 30 s
- Mean elapsed time per time step in seconds =    6.09219646
+ Elapsed time in seconds =    22.8482285
+ Elapsed time in hh:mm:ss =      0 h 00 m 22 s
+ Mean elapsed time per time step in seconds =    4.56964540
  Time steps done =            5  out of          600
  Time steps remaining =          595
- Estimated remaining time in seconds =    3624.85693
- Estimated remaining time in hh:mm:ss =      1 h 00 m 24 s
- Estimated total run time in seconds =    3655.31787
- Estimated total run time in hh:mm:ss =      1 h 00 m 55 s
+ Estimated remaining time in seconds =    2718.93921
+ Estimated remaining time in hh:mm:ss =      0 h 45 m 18 s
+ Estimated total run time in seconds =    2741.78735
+ Estimated total run time in hh:mm:ss =      0 h 45 m 41 s
  We have done   0.833333313     % of that
- The run will finish approximately on (in local time): Tue Nov 19, 2024 12:55
+ The run will finish approximately on (in local time): Tue Dec 08, 2026 19:37
  ************************************************************
  **** BEWARE: the above time estimates are not very reliable
  **** because fewer than 100 iterations have been performed
@@ -354,79 +354,87 @@
 
  Time step #          200
  Time:   0.870249987      minutes
- Max norm displacement vector U in solid in all slices for adjoint prop. (m)=    17519320.0
+ Max norm displacement vector U in solid in all slices for adjoint prop. (m)=    17519308.0
  Max non-dimensional potential Ufluid in fluid in all slices for adjoint prop. =    0.00000000
- Max of strain, eps_trace_over_3_crust_mantle =   840.577393
- Max of strain, epsilondev_crust_mantle  =   1108.63440
- Elapsed time in seconds =    42.8169250
- Elapsed time in hh:mm:ss =      0 h 00 m 42 s
- Mean elapsed time per time step in seconds =   0.214084625
+ Max of strain, eps_trace_over_3_crust_mantle =   840.588318
+ Max of strain, epsilondev_crust_mantle  =   1108.63501
+ Elapsed time in seconds =    32.4096107
+ Elapsed time in hh:mm:ss =      0 h 00 m 32 s
+ Mean elapsed time per time step in seconds =   0.162048057
  Time steps done =          200  out of          600
  Time steps remaining =          400
- Estimated remaining time in seconds =    85.6338501
- Estimated remaining time in hh:mm:ss =      0 h 01 m 25 s
- Estimated total run time in seconds =    128.450775
- Estimated total run time in hh:mm:ss =      0 h 02 m 08 s
+ Estimated remaining time in seconds =    64.8192215
+ Estimated remaining time in hh:mm:ss =      0 h 01 m 04 s
+ Estimated total run time in seconds =    97.2288361
+ Estimated total run time in hh:mm:ss =      0 h 01 m 37 s
  We have done    33.3333321     % of that
- The run will finish approximately on (in local time): Tue Nov 19, 2024 11:56
+ The run will finish approximately on (in local time): Tue Dec 08, 2026 18:53
 
  Time step #          400
  Time:    1.82025003      minutes
- Max norm displacement vector U in solid in all slices for adjoint prop. (m)=    8071499.50
- Max non-dimensional potential Ufluid in fluid in all slices for adjoint prop. =    2.91032451E-26
- Max of strain, eps_trace_over_3_crust_mantle =   233.157333
- Max of strain, epsilondev_crust_mantle  =   493.266632
- Elapsed time in seconds =    55.5918465
- Elapsed time in hh:mm:ss =      0 h 00 m 55 s
- Mean elapsed time per time step in seconds =   0.138979614
+ Max norm displacement vector U in solid in all slices for adjoint prop. (m)=    8071498.00
+ Max non-dimensional potential Ufluid in fluid in all slices for adjoint prop. =    2.91031834E-26
+ Max of strain, eps_trace_over_3_crust_mantle =   233.153473
+ Max of strain, epsilondev_crust_mantle  =   493.262421
+ Elapsed time in seconds =    42.2804718
+ Elapsed time in hh:mm:ss =      0 h 00 m 42 s
+ Mean elapsed time per time step in seconds =   0.105701178
  Time steps done =          400  out of          600
  Time steps remaining =          200
- Estimated remaining time in seconds =    27.7959232
- Estimated remaining time in hh:mm:ss =      0 h 00 m 27 s
- Estimated total run time in seconds =    83.3877716
- Estimated total run time in hh:mm:ss =      0 h 01 m 23 s
+ Estimated remaining time in seconds =    21.1402359
+ Estimated remaining time in hh:mm:ss =      0 h 00 m 21 s
+ Estimated total run time in seconds =    63.4207077
+ Estimated total run time in hh:mm:ss =      0 h 01 m 03 s
  We have done    66.6666641     % of that
- The run will finish approximately on (in local time): Tue Nov 19, 2024 11:55
+ The run will finish approximately on (in local time): Tue Dec 08, 2026 18:52
 
  Time step #          600
  Time:    2.77025008      minutes
- Max norm displacement vector U in solid in all slices for adjoint prop. (m)=    8275602.50
- Max non-dimensional potential Ufluid in fluid in all slices for adjoint prop. =    6.73983092E-19
- Max of strain, eps_trace_over_3_crust_mantle =   146.471848
- Max of strain, epsilondev_crust_mantle  =   413.281555
- Elapsed time in seconds =    68.4743423
- Elapsed time in hh:mm:ss =      0 h 01 m 08 s
- Mean elapsed time per time step in seconds =   0.114123911
+ Max norm displacement vector U in solid in all slices for adjoint prop. (m)=    8275604.00
+ Max non-dimensional potential Ufluid in fluid in all slices for adjoint prop. =    6.73989245E-19
+ Max of strain, eps_trace_over_3_crust_mantle =   146.472000
+ Max of strain, epsilondev_crust_mantle  =   413.286591
+ Elapsed time in seconds =    52.2045708
+ Elapsed time in hh:mm:ss =      0 h 00 m 52 s
+ Mean elapsed time per time step in seconds =    8.70076194E-02
  Time steps done =          600  out of          600
  Time steps remaining =            0
  Estimated remaining time in seconds =    0.00000000
  Estimated remaining time in hh:mm:ss =      0 h 00 m 00 s
- Estimated total run time in seconds =    68.4743423
- Estimated total run time in hh:mm:ss =      0 h 01 m 08 s
+ Estimated total run time in seconds =    52.2045708
+ Estimated total run time in hh:mm:ss =      0 h 00 m 52 s
  We have done    100.000000     % of that
 
  Writing the seismograms
  Total number of time steps written:          600
- Writing the seismograms in parallel took    2.06200010E-03  seconds
+ Writing the seismograms in parallel took    2.06599990E-03  seconds
 
  Time-Loop Complete. Timing info:
- Total elapsed time in seconds =    68.5760040
- Total elapsed time in hh:mm:ss =      0 h 01 m 08 s
+ Total elapsed time in seconds =    52.2551956
+ Total elapsed time in hh:mm:ss =      0 h 00 m 52 s
 
  finalizing simulation
  crust/mantle kernels: transverse isotropic
-   maximum value of rho kernel        =    7.41130149E-04
-   maximum value of alphav kernel     =    1.07536837E-03
-   maximum value of alphah kernel     =    6.17005455E-04
-   maximum value of betav kernel      =    6.48916233E-04
-   maximum value of betah kernel      =    1.95029992E-04
-   maximum value of eta kernel        =    1.26756699E-04
+   tiso parameters (rho_prime,alpha_v,alpha_h,beta_v,beta_h,eta):
+   maximum value of rho kernel        =    3.75796313E-04
+   maximum value of alphav kernel     =    1.64284909E-04
+   maximum value of alphah kernel     =    2.09984864E-04
+   maximum value of betav kernel      =    2.86934170E-04
+   maximum value of betah kernel      =    1.57344402E-04
+   maximum value of eta kernel        =    4.70831765E-05
+
+   iso parameters (rho_prime,alpha,beta):
+   maximum value of alpha kernel      =    1.66630678E-04
+   maximum value of beta kernel       =    2.58224463E-04
+
+   primary:
+   maximum value of rho (not prime) kernel =    3.78533499E-04
 
  Hessian kernels:
-   maximum value of Hessian kernel       =    23.7921753
-   maximum value of Hessian rho kernel   =    9.12676041E-05
-   maximum value of Hessian kappa kernel =    5.12912404E-04
-   maximum value of Hessian mu kernel    =    4.65503719E-04
+   maximum value of Hessian kernel       =    23.7890873
+   maximum value of Hessian rho kernel   =    9.12711330E-05
+   maximum value of Hessian kappa kernel =    5.12886618E-04
+   maximum value of Hessian mu kernel    =    4.65478428E-04
 
 
  End of the simulation
