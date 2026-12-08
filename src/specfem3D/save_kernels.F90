@@ -983,7 +983,7 @@
                 C = A
                 L = mul
                 N = mul
-                F = kappal - 2._CUSTOM_REAL/3._CUSTOM_REAL * mul
+                F = kappal - 2._CUSTOM_REAL / 3._CUSTOM_REAL * mul
                 eta = 1._CUSTOM_REAL
               else
                 ! tiso element
@@ -1039,13 +1039,13 @@
               call rotate_tensor_global_to_radial_vector(cij(:),cij_radial(:),theta,phi)
 
               ! A = 1/8 ( 3 c11 + 3 c22 + 2 c12 + 4 c66)
-              A = 0.125_CUSTOM_REAL * ( 3.0 * cij_radial(1) + 3.0 * cij_radial(7) &
-                                       + 2.0 * cij_radial(2) + 4.0 * cij_radial(21) )
+              A = 0.125_CUSTOM_REAL * ( 3.0_CUSTOM_REAL * cij_radial(1) + 3.0_CUSTOM_REAL * cij_radial(7) &
+                                       + 2.0_CUSTOM_REAL * cij_radial(2) + 4.0_CUSTOM_REAL * cij_radial(21) )
               ! C = c33
               C = cij_radial(12)
               ! N = 1/8 ( c11 + c22 - 2 c12 + 4 c66)
               N = 0.125_CUSTOM_REAL * ( cij_radial(1) + cij_radial(7) &
-                                       - 2.0 * cij_radial(2) + 4.0 * cij_radial(21))
+                                       - 2.0_CUSTOM_REAL * cij_radial(2) + 4.0_CUSTOM_REAL * cij_radial(21))
               ! L = 1/2 (c44 + c55)
               L = 0.5_CUSTOM_REAL * ( cij_radial(16) + cij_radial(19) )
               ! F = 1/2 (c13 + c23)
@@ -1058,15 +1058,15 @@
               !               kappah = rho*(vph*vph - 4.d0/3.0*vsh*vsh) and muh = rho * vsh**2
               muvl = L
               muhl = N
-              kappavl = C - 4.0/3.0 * L
-              kappahl = A - 4.0/3.0 * N
+              kappavl = C - 4.0_CUSTOM_REAL / 3.0_CUSTOM_REAL * L
+              kappahl = A - 4.0_CUSTOM_REAL / 3.0_CUSTOM_REAL * N
               kappal = kappavl
             endif
             ! note: cijkl_kl_local() is fully anisotropic C_ij kernel components (non-dimensionalized)
-            !          for GLL point at (i,j,k,ispec)
+            !       for GLL point at (i,j,k,ispec)
 
             ! Purpose : compute the kernels for the An coeffs (an_kl)
-            ! from the kernels for Cij (cijkl_kl_local)
+            !           from the kernels for Cij (cijkl_kl_local)
             ! At r,theta,phi fixed
             ! kernel def : dx = k_cij * dcij + k_rho * drho
             !                 = k_An * dAn  + k_rho * drho
@@ -1097,33 +1097,37 @@
             ! L = 1/2 (C44 + C55)                           -> kernel K_L = K_C44 + K_C55
             ! F = 1/2 (C13 + C23)                           -> kernel K_F = K_C13 + K_C23
 
-            an_kl(1) = cijkl_kl_local(1) + cijkl_kl_local(2) + cijkl_kl_local(7)  ! A
-            an_kl(2) = cijkl_kl_local(12)                                         ! C
-            an_kl(3) = -2 * cijkl_kl_local(2) + cijkl_kl_local(21)                ! N
-            an_kl(4) = cijkl_kl_local(16) + cijkl_kl_local(19)                    ! L
-            an_kl(5) = cijkl_kl_local(3) + cijkl_kl_local(8)                      ! F
+            an_kl(1) = cijkl_kl_local(1) + cijkl_kl_local(2) + cijkl_kl_local(7)                ! A
+            an_kl(2) = cijkl_kl_local(12)                                                       ! C
+            an_kl(3) = -2.0_CUSTOM_REAL * cijkl_kl_local(2) + cijkl_kl_local(21)                ! N
+            an_kl(4) = cijkl_kl_local(16) + cijkl_kl_local(19)                                  ! L
+            an_kl(5) = cijkl_kl_local(3) + cijkl_kl_local(8)                                    ! F
 
             ! not used yet
             !
             ! additional primitive kernels for "asymptotic parameters" (Chen & Tromp 2007):
             !
             if (SAVE_AZIMUTHAL_ANISO_KL_ONLY) then
-              an_kl(6)  = 2*cijkl_kl_local(5) + 2*cijkl_kl_local(10)+ 2*cijkl_kl_local(14)       !Jc
-              an_kl(7)  = 2*cijkl_kl_local(4) + 2*cijkl_kl_local(9) + 2*cijkl_kl_local(13)       !Js
-              an_kl(8)  = -2*cijkl_kl_local(14)                                                  !Kc
-              an_kl(9)  = -2*cijkl_kl_local(13)                                                  !Ks
-              an_kl(10) = -2*cijkl_kl_local(10) + cijkl_kl_local(18)                             !Mc
-              an_kl(11) = 2*cijkl_kl_local(4) - cijkl_kl_local(20)                               !Ms
-              an_kl(12) = cijkl_kl_local(1) - cijkl_kl_local(7)                                  !Bc
-              an_kl(13) = -1./2.*(cijkl_kl_local(6) + cijkl_kl_local(11))                        !Bs
-              an_kl(14) = cijkl_kl_local(3) - cijkl_kl_local(8)                                  !Hc
-              an_kl(15) = -cijkl_kl_local(15)                                                    !Hs
-              an_kl(16) = -cijkl_kl_local(16) + cijkl_kl_local(19)                               !Gc
-              an_kl(17) = -cijkl_kl_local(17)                                                    !Gs
-              an_kl(18) = cijkl_kl_local(5) - cijkl_kl_local(10) - cijkl_kl_local(18)            !Dc
-              an_kl(19) = cijkl_kl_local(4) - cijkl_kl_local(9) + cijkl_kl_local(20)             !Ds
-              an_kl(20) = cijkl_kl_local(1) - cijkl_kl_local(2) + cijkl_kl_local(7) - cijkl_kl_local(21)   !Ec
-              an_kl(21) = -cijkl_kl_local(6) + cijkl_kl_local(11)                                !Es
+              an_kl(6)  = 2.0_CUSTOM_REAL * cijkl_kl_local(5) &
+                          + 2.0_CUSTOM_REAL * cijkl_kl_local(10) &
+                          + 2.0_CUSTOM_REAL * cijkl_kl_local(14)                                         !Jc
+              an_kl(7)  = 2.0_CUSTOM_REAL * cijkl_kl_local(4) &
+                          + 2.0_CUSTOM_REAL * cijkl_kl_local(9) &
+                          + 2.0_CUSTOM_REAL * cijkl_kl_local(13)                                          !Js
+              an_kl(8)  = -2.0_CUSTOM_REAL * cijkl_kl_local(14)                                           !Kc
+              an_kl(9)  = -2.0_CUSTOM_REAL * cijkl_kl_local(13)                                           !Ks
+              an_kl(10) = -2.0_CUSTOM_REAL * cijkl_kl_local(10) + cijkl_kl_local(18)                      !Mc
+              an_kl(11) = 2.0_CUSTOM_REAL * cijkl_kl_local(4) - cijkl_kl_local(20)                        !Ms
+              an_kl(12) = cijkl_kl_local(1) - cijkl_kl_local(7)                                           !Bc
+              an_kl(13) = -1.0_CUSTOM_REAL / 2.0_CUSTOM_REAL * (cijkl_kl_local(6) + cijkl_kl_local(11))   !Bs
+              an_kl(14) = cijkl_kl_local(3) - cijkl_kl_local(8)                                           !Hc
+              an_kl(15) = -cijkl_kl_local(15)                                                             !Hs
+              an_kl(16) = -cijkl_kl_local(16) + cijkl_kl_local(19)                                        !Gc
+              an_kl(17) = -cijkl_kl_local(17)                                                             !Gs
+              an_kl(18) = cijkl_kl_local(5) - cijkl_kl_local(10) - cijkl_kl_local(18)                     !Dc
+              an_kl(19) = cijkl_kl_local(4) - cijkl_kl_local(9) + cijkl_kl_local(20)                      !Ds
+              an_kl(20) = cijkl_kl_local(1) - cijkl_kl_local(2) + cijkl_kl_local(7) - cijkl_kl_local(21)  !Ec
+              an_kl(21) = -cijkl_kl_local(6) + cijkl_kl_local(11)                                         !Es
 
               ! more parameterizations:
               !
@@ -1181,18 +1185,18 @@
                 Gc_prime_kl_crust_mantle(i,j,k,ispec) = 0.0_CUSTOM_REAL
                 Gs_prime_kl_crust_mantle(i,j,k,ispec) = 0.0_CUSTOM_REAL
               endif
-              A_kl_crust_mantle(i,j,k,ispec) = -an_kl(1)*scale_kl_ani
-              C_kl_crust_mantle(i,j,k,ispec) = -an_kl(2)*scale_kl_ani
-              N_kl_crust_mantle(i,j,k,ispec) = -an_kl(3)*scale_kl_ani
-              L_kl_crust_mantle(i,j,k,ispec) = -an_kl(4)*scale_kl_ani
-              F_kl_crust_mantle(i,j,k,ispec) = -an_kl(5)*scale_kl_ani
-              Jc_kl_crust_mantle(i,j,k,ispec) = -an_kl(6)*scale_kl_ani
-              Kc_kl_crust_mantle(i,j,k,ispec) = -an_kl(8)*scale_kl_ani
-              Mc_kl_crust_mantle(i,j,k,ispec) = -an_kl(10)*scale_kl_ani
-              Bc_kl_crust_mantle(i,j,k,ispec) = -an_kl(12)*scale_kl_ani
-              Hc_kl_crust_mantle(i,j,k,ispec) = -an_kl(14)*scale_kl_ani
-              Ec_kl_crust_mantle(i,j,k,ispec) = -an_kl(20)*scale_kl_ani
-              Dc_kl_crust_mantle(i,j,k,ispec) = -an_kl(18)*scale_kl_ani
+              A_kl_crust_mantle(i,j,k,ispec) = -an_kl(1) * scale_kl_ani
+              C_kl_crust_mantle(i,j,k,ispec) = -an_kl(2) * scale_kl_ani
+              N_kl_crust_mantle(i,j,k,ispec) = -an_kl(3) * scale_kl_ani
+              L_kl_crust_mantle(i,j,k,ispec) = -an_kl(4) * scale_kl_ani
+              F_kl_crust_mantle(i,j,k,ispec) = -an_kl(5) * scale_kl_ani
+              Jc_kl_crust_mantle(i,j,k,ispec) = -an_kl(6) * scale_kl_ani
+              Kc_kl_crust_mantle(i,j,k,ispec) = -an_kl(8) * scale_kl_ani
+              Mc_kl_crust_mantle(i,j,k,ispec) = -an_kl(10) * scale_kl_ani
+              Bc_kl_crust_mantle(i,j,k,ispec) = -an_kl(12) * scale_kl_ani
+              Hc_kl_crust_mantle(i,j,k,ispec) = -an_kl(14) * scale_kl_ani
+              Ec_kl_crust_mantle(i,j,k,ispec) = -an_kl(20) * scale_kl_ani
+              Dc_kl_crust_mantle(i,j,k,ispec) = -an_kl(18) * scale_kl_ani
             endif
 
             ! K_rho (primary kernel, for a parameterization (A,C,L,N,F,rho) )
@@ -1208,13 +1212,13 @@
 
             ! for parameterization: ( alpha_v, alpha_h, beta_v, beta_h, eta, rho )
             ! K_alpha_v
-            alphav_kl_crust_mantle(i,j,k,ispec) = 2 * C * an_kl(2)
+            alphav_kl_crust_mantle(i,j,k,ispec) = 2.0_CUSTOM_REAL * C * an_kl(2)
             ! K_alpha_h
-            alphah_kl_crust_mantle(i,j,k,ispec) = 2 * A * an_kl(1) + 2 * A * eta * an_kl(5)
+            alphah_kl_crust_mantle(i,j,k,ispec) = 2.0_CUSTOM_REAL * A * an_kl(1) + 2.0_CUSTOM_REAL * A * eta * an_kl(5)
             ! K_beta_v
-            betav_kl_crust_mantle(i,j,k,ispec) = 2 * L * an_kl(4) - 4 * L * eta * an_kl(5)
+            betav_kl_crust_mantle(i,j,k,ispec) = 2.0_CUSTOM_REAL * L * an_kl(4) - 4.0_CUSTOM_REAL * L * eta * an_kl(5)
             ! K_beta_h
-            betah_kl_crust_mantle(i,j,k,ispec) = 2 * N * an_kl(3)
+            betah_kl_crust_mantle(i,j,k,ispec) = 2.0_CUSTOM_REAL * N * an_kl(3)
             ! K_eta
             eta_kl_crust_mantle(i,j,k,ispec) = F * an_kl(5)
 
@@ -1702,7 +1706,7 @@
           ! kernel values for rho, kappa, mu (primary kernel values)
           rho_kl = - rhol * rho_kl_crust_mantle(i,j,k,ispec)
           alpha_kl = - kappal * alpha_kl_crust_mantle(i,j,k,ispec) ! note: alpha_kl corresponds to K_kappa
-          beta_kl =  - 2 * mul * beta_kl_crust_mantle(i,j,k,ispec) ! note: beta_kl corresponds to K_mu
+          beta_kl =  - 2._CUSTOM_REAL * mul * beta_kl_crust_mantle(i,j,k,ispec) ! note: beta_kl corresponds to K_mu
 
           ! for a parameterization: (rho,mu,kappa) "primary" kernels
           rhonotprime_kl_crust_mantle(i,j,k,ispec) = rho_kl * scale_kl
@@ -1832,7 +1836,7 @@
           alpha_kl = - kappal * alpha_kl_outer_core(i,j,k,ispec)
 
           rho_kl_outer_core(i,j,k,ispec) = (rho_kl + alpha_kl) * scale_kl
-          alpha_kl_outer_core(i,j,k,ispec) = 2 * alpha_kl * scale_kl
+          alpha_kl_outer_core(i,j,k,ispec) = 2._CUSTOM_REAL * alpha_kl * scale_kl
         enddo
       enddo
     enddo
@@ -2456,9 +2460,9 @@
       write(IOUT,'(g16.5)') moment_der(3,3,irec_local) * 1e-7
       write(IOUT,'(g16.5)') moment_der(1,1,irec_local) * 1e-7
       write(IOUT,'(g16.5)') moment_der(2,2,irec_local) * 1e-7
-      write(IOUT,'(g16.5)') -2*moment_der(1,3,irec_local) * 1e-7
-      write(IOUT,'(g16.5)') 2*moment_der(2,3,irec_local) * 1e-7
-      write(IOUT,'(g16.5)') -2*moment_der(1,2,irec_local) * 1e-7
+      write(IOUT,'(g16.5)') -2._CUSTOM_REAL * moment_der(1,3,irec_local) * 1e-7
+      write(IOUT,'(g16.5)') 2._CUSTOM_REAL * moment_der(2,3,irec_local) * 1e-7
+      write(IOUT,'(g16.5)') -2._CUSTOM_REAL * moment_der(1,2,irec_local) * 1e-7
       write(IOUT,'(g16.5)') sloc_der(2,irec_local)
       write(IOUT,'(g16.5)') sloc_der(1,irec_local)
       write(IOUT,'(g16.5)') -sloc_der(3,irec_local)
@@ -2510,7 +2514,6 @@
     write(IMAIN,*)
     call flush_IMAIN()
   endif
-
 
   ! writes out kernels to file
   if (ADIOS_FOR_KERNELS) then
