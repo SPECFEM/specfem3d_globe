@@ -10,6 +10,7 @@ program test_rotate
   double precision :: Jc,Js,Kc,Ks,Mc,Ms,Bc,Bs,Hc,Hs,Dc,Ds,Ec,Es
   double precision :: theta,phi
   double precision :: A_out,C_out,L_out,N_out,F_out
+  double precision :: kernel_lambda,kernel_mu
 
   double precision :: vpv,vph,vsv,vsh,rho,eta_aniso
 
@@ -22,6 +23,8 @@ program test_rotate
   real(kind=CUSTOM_REAL) :: A_cr,C_cr,L_cr,N_cr,eta_cr,theta_cr,phi_cr
   real(kind=CUSTOM_REAL) :: cr11,cr12,cr13,cr14,cr15,cr16,cr22,cr23,cr24,cr25,cr26, &
                             cr33,cr34,cr35,cr36,cr44,cr45,cr46,cr55,cr56,cr66
+  real(kind=CUSTOM_REAL), dimension(21) :: cij
+  real(kind=CUSTOM_REAL), dimension(21) :: cij_spherical
   real(kind=CUSTOM_REAL), dimension(21) :: cij_kl
   real(kind=CUSTOM_REAL), dimension(21) :: cij_kl_spherical
 
@@ -213,53 +216,53 @@ program test_rotate
   print *,'  all good'
   print *
 
-  ! vector routine for kernels
-  cij_kl(1) = c11
-  cij_kl(2) = c12
-  cij_kl(3) = c13
-  cij_kl(4) = c14
-  cij_kl(5) = c15
-  cij_kl(6) = c16
-  cij_kl(7) = c22
-  cij_kl(8) = c23
-  cij_kl(9) = c24
-  cij_kl(10) = c25
-  cij_kl(11) = c26
-  cij_kl(12) = c33
-  cij_kl(13) = c34
-  cij_kl(14) = c35
-  cij_kl(15) = c36
-  cij_kl(16) = c44
-  cij_kl(17) = c45
-  cij_kl(18) = c46
-  cij_kl(19) = c55
-  cij_kl(20) = c56
-  cij_kl(21) = c66
+  ! vector routine for elastic tensor C_ij
+  cij(1) = c11
+  cij(2) = c12
+  cij(3) = c13
+  cij(4) = c14
+  cij(5) = c15
+  cij(6) = c16
+  cij(7) = c22
+  cij(8) = c23
+  cij(9) = c24
+  cij(10) = c25
+  cij(11) = c26
+  cij(12) = c33
+  cij(13) = c34
+  cij(14) = c35
+  cij(15) = c36
+  cij(16) = c44
+  cij(17) = c45
+  cij(18) = c46
+  cij(19) = c55
+  cij(20) = c56
+  cij(21) = c66
 
-  call rotate_tensor_global_to_radial_vector(cij_kl,cij_kl_spherical,theta_cr,phi_cr)
+  call rotate_tensor_global_to_radial_vector(cij,cij_spherical,theta_cr,phi_cr)
 
   print *,'check: rotate_tensor_global_to_radial_vector() routine'
-  call check_par_cr(d11,cij_kl_spherical(1),"cij_kl_spherical(1)")
-  call check_par_cr(d12,cij_kl_spherical(2),"cij_kl_spherical(2)")
-  call check_par_cr(d13,cij_kl_spherical(3),"cij_kl_spherical(3)")
-  call check_par_cr(d14,cij_kl_spherical(4),"cij_kl_spherical(4)")
-  call check_par_cr(d15,cij_kl_spherical(5),"cij_kl_spherical(5)")
-  call check_par_cr(d16,cij_kl_spherical(6),"cij_kl_spherical(6)")
-  call check_par_cr(d22,cij_kl_spherical(7),"cij_kl_spherical(7)")
-  call check_par_cr(d23,cij_kl_spherical(8),"cij_kl_spherical(8)")
-  call check_par_cr(d24,cij_kl_spherical(9),"cij_kl_spherical(9)")
-  call check_par_cr(d25,cij_kl_spherical(10),"cij_kl_spherical(10)")
-  call check_par_cr(d26,cij_kl_spherical(11),"cij_kl_spherical(11)")
-  call check_par_cr(d33,cij_kl_spherical(12),"cij_kl_spherical(12)")
-  call check_par_cr(d34,cij_kl_spherical(13),"cij_kl_spherical(13)")
-  call check_par_cr(d35,cij_kl_spherical(14),"cij_kl_spherical(14)")
-  call check_par_cr(d36,cij_kl_spherical(15),"cij_kl_spherical(15)")
-  call check_par_cr(d44,cij_kl_spherical(16),"cij_kl_spherical(16)")
-  call check_par_cr(d45,cij_kl_spherical(17),"cij_kl_spherical(17)")
-  call check_par_cr(d46,cij_kl_spherical(18),"cij_kl_spherical(18)")
-  call check_par_cr(d55,cij_kl_spherical(19),"cij_kl_spherical(19)")
-  call check_par_cr(d56,cij_kl_spherical(20),"cij_kl_spherical(20)")
-  call check_par_cr(d66,cij_kl_spherical(21),"cij_kl_spherical(21)")
+  call check_par_cr(d11,cij_spherical(1),"cij_spherical(1)")
+  call check_par_cr(d12,cij_spherical(2),"cij_spherical(2)")
+  call check_par_cr(d13,cij_spherical(3),"cij_spherical(3)")
+  call check_par_cr(d14,cij_spherical(4),"cij_spherical(4)")
+  call check_par_cr(d15,cij_spherical(5),"cij_spherical(5)")
+  call check_par_cr(d16,cij_spherical(6),"cij_spherical(6)")
+  call check_par_cr(d22,cij_spherical(7),"cij_spherical(7)")
+  call check_par_cr(d23,cij_spherical(8),"cij_spherical(8)")
+  call check_par_cr(d24,cij_spherical(9),"cij_spherical(9)")
+  call check_par_cr(d25,cij_spherical(10),"cij_spherical(10)")
+  call check_par_cr(d26,cij_spherical(11),"cij_spherical(11)")
+  call check_par_cr(d33,cij_spherical(12),"cij_spherical(12)")
+  call check_par_cr(d34,cij_spherical(13),"cij_spherical(13)")
+  call check_par_cr(d35,cij_spherical(14),"cij_spherical(14)")
+  call check_par_cr(d36,cij_spherical(15),"cij_spherical(15)")
+  call check_par_cr(d44,cij_spherical(16),"cij_spherical(16)")
+  call check_par_cr(d45,cij_spherical(17),"cij_spherical(17)")
+  call check_par_cr(d46,cij_spherical(18),"cij_spherical(18)")
+  call check_par_cr(d55,cij_spherical(19),"cij_spherical(19)")
+  call check_par_cr(d56,cij_spherical(20),"cij_spherical(20)")
+  call check_par_cr(d66,cij_spherical(21),"cij_spherical(21)")
   print *,'  all good'
   print *
 
@@ -322,6 +325,102 @@ program test_rotate
   call check_par(N,N_out,"N")
   call check_par(F,F_out,"F")
   print *,'  back A,C,L,N,F all good'
+  print *
+
+  ! kernel rotation test
+  ! this constructs an isotropic kernel in global reference frame, rotates it to radial frame and back to global,
+  ! and finally checks if it still recovers the initial isotropic kernel.
+  !
+  ! isotropic kernel in the "folded" SPECFEM representation
+  kernel_lambda = 2.d0
+  kernel_mu = 3.d0
+  cij_kl = 0.0_CUSTOM_REAL
+  cij_kl(1) = real(kernel_lambda + 2.d0 * kernel_mu,kind=CUSTOM_REAL)
+  cij_kl(2) = real(2.d0 * kernel_lambda,kind=CUSTOM_REAL)
+  cij_kl(3) = real(2.d0 * kernel_lambda,kind=CUSTOM_REAL)
+  cij_kl(7) = real(kernel_lambda + 2.d0 * kernel_mu,kind=CUSTOM_REAL)
+  cij_kl(8) = real(2.d0 * kernel_lambda,kind=CUSTOM_REAL)
+  cij_kl(12) = real(kernel_lambda + 2.d0 * kernel_mu,kind=CUSTOM_REAL)
+  cij_kl(16) = real(4.d0 * kernel_mu,kind=CUSTOM_REAL)
+  cij_kl(19) = real(4.d0 * kernel_mu,kind=CUSTOM_REAL)
+  cij_kl(21) = real(4.d0 * kernel_mu,kind=CUSTOM_REAL)
+
+  call rotate_tensor_global_to_radial_kernel(cij_kl,cij_kl_spherical,theta_cr,phi_cr)
+
+  ! unfold the radial kernel, rotate it back to the global frame, then refold it
+  d11 = cij_kl_spherical(1)
+  d12 = 0.5d0 * cij_kl_spherical(2)
+  d13 = 0.5d0 * cij_kl_spherical(3)
+  d14 = 0.25d0 * cij_kl_spherical(4)
+  d15 = 0.25d0 * cij_kl_spherical(5)
+  d16 = 0.25d0 * cij_kl_spherical(6)
+  d22 = cij_kl_spherical(7)
+  d23 = 0.5d0 * cij_kl_spherical(8)
+  d24 = 0.25d0 * cij_kl_spherical(9)
+  d25 = 0.25d0 * cij_kl_spherical(10)
+  d26 = 0.25d0 * cij_kl_spherical(11)
+  d33 = cij_kl_spherical(12)
+  d34 = 0.25d0 * cij_kl_spherical(13)
+  d35 = 0.25d0 * cij_kl_spherical(14)
+  d36 = 0.25d0 * cij_kl_spherical(15)
+  d44 = 0.25d0 * cij_kl_spherical(16)
+  d45 = 0.125d0 * cij_kl_spherical(17)
+  d46 = 0.125d0 * cij_kl_spherical(18)
+  d55 = 0.25d0 * cij_kl_spherical(19)
+  d56 = 0.125d0 * cij_kl_spherical(20)
+  d66 = 0.25d0 * cij_kl_spherical(21)
+
+  call rotate_tensor_radial_to_global(dble(theta_cr),dble(phi_cr), &
+                                      d11,d12,d13,d14,d15,d16,d22,d23,d24,d25,d26, &
+                                      d33,d34,d35,d36,d44,d45,d46,d55,d56,d66, &
+                                      c11,c12,c13,c14,c15,c16,c22,c23,c24,c25,c26, &
+                                      c33,c34,c35,c36,c44,c45,c46,c55,c56,c66)
+
+  cij_kl_spherical(1) = real(c11,kind=CUSTOM_REAL)
+  cij_kl_spherical(2) = real(2.d0*c12,kind=CUSTOM_REAL)
+  cij_kl_spherical(3) = real(2.d0*c13,kind=CUSTOM_REAL)
+  cij_kl_spherical(4) = real(4.d0*c14,kind=CUSTOM_REAL)
+  cij_kl_spherical(5) = real(4.d0*c15,kind=CUSTOM_REAL)
+  cij_kl_spherical(6) = real(4.d0*c16,kind=CUSTOM_REAL)
+  cij_kl_spherical(7) = real(c22,kind=CUSTOM_REAL)
+  cij_kl_spherical(8) = real(2.d0*c23,kind=CUSTOM_REAL)
+  cij_kl_spherical(9) = real(4.d0*c24,kind=CUSTOM_REAL)
+  cij_kl_spherical(10) = real(4.d0*c25,kind=CUSTOM_REAL)
+  cij_kl_spherical(11) = real(4.d0*c26,kind=CUSTOM_REAL)
+  cij_kl_spherical(12) = real(c33,kind=CUSTOM_REAL)
+  cij_kl_spherical(13) = real(4.d0*c34,kind=CUSTOM_REAL)
+  cij_kl_spherical(14) = real(4.d0*c35,kind=CUSTOM_REAL)
+  cij_kl_spherical(15) = real(4.d0*c36,kind=CUSTOM_REAL)
+  cij_kl_spherical(16) = real(4.d0*c44,kind=CUSTOM_REAL)
+  cij_kl_spherical(17) = real(8.d0*c45,kind=CUSTOM_REAL)
+  cij_kl_spherical(18) = real(8.d0*c46,kind=CUSTOM_REAL)
+  cij_kl_spherical(19) = real(4.d0*c55,kind=CUSTOM_REAL)
+  cij_kl_spherical(20) = real(8.d0*c56,kind=CUSTOM_REAL)
+  cij_kl_spherical(21) = real(4.d0*c66,kind=CUSTOM_REAL)
+
+  print *,'check: isotropic kernel rotation round trip'
+  call check_par_cr(dble(cij_kl(1)),cij_kl_spherical(1),  "cij_kl K11")
+  call check_par_cr(dble(cij_kl(2)),cij_kl_spherical(2),  "cij_kl K12 folded")
+  call check_par_cr(dble(cij_kl(3)),cij_kl_spherical(3),  "cij_kl K13 folded")
+  call check_par_cr(dble(cij_kl(4)),cij_kl_spherical(4),  "cij_kl K14 folded")
+  call check_par_cr(dble(cij_kl(5)),cij_kl_spherical(5),  "cij_kl K15 folded")
+  call check_par_cr(dble(cij_kl(6)),cij_kl_spherical(6),  "cij_kl K16 folded")
+  call check_par_cr(dble(cij_kl(7)),cij_kl_spherical(7),  "cij_kl K22")
+  call check_par_cr(dble(cij_kl(8)),cij_kl_spherical(8),  "cij_kl K23 folded")
+  call check_par_cr(dble(cij_kl(9)),cij_kl_spherical(9),  "cij_kl K24 folded")
+  call check_par_cr(dble(cij_kl(10)),cij_kl_spherical(10),"cij_kl K25 folded")
+  call check_par_cr(dble(cij_kl(11)),cij_kl_spherical(11),"cij_kl K26 folded")
+  call check_par_cr(dble(cij_kl(12)),cij_kl_spherical(12),"cij_kl K33")
+  call check_par_cr(dble(cij_kl(13)),cij_kl_spherical(13),"cij_kl K34 folded")
+  call check_par_cr(dble(cij_kl(14)),cij_kl_spherical(14),"cij_kl K35 folded")
+  call check_par_cr(dble(cij_kl(15)),cij_kl_spherical(15),"cij_kl K36 folded")
+  call check_par_cr(dble(cij_kl(16)),cij_kl_spherical(16),"cij_kl K44 folded")
+  call check_par_cr(dble(cij_kl(17)),cij_kl_spherical(17),"cij_kl K45 folded")
+  call check_par_cr(dble(cij_kl(18)),cij_kl_spherical(18),"cij_kl K46 folded")
+  call check_par_cr(dble(cij_kl(19)),cij_kl_spherical(19),"cij_kl K55 folded")
+  call check_par_cr(dble(cij_kl(20)),cij_kl_spherical(20),"cij_kl K56 folded")
+  call check_par_cr(dble(cij_kl(21)),cij_kl_spherical(21),"cij_kl K66 folded")
+  print *,'  all good'
   print *
 
   ! done

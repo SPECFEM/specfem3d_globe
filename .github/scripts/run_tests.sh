@@ -106,7 +106,7 @@ my_kernel_test(){
 
   # need at least rho & kappa (for acoustic kernels)
   if [ "$RHO" == "" ]; then
-    echo "  missing reference kernel values: RHO=$RHO | KAPPA=$KAPPA MU=$MU | ALPHAV=$ALPHAV BETAV=$BETAV"
+    echo "  missing reference kernel values: RHO=$RHO | KAPPA=$KAPPA | MU=$MU | ALPHAV=$ALPHAV | BETAV=$BETAV"
     echo
     exit 1
   else

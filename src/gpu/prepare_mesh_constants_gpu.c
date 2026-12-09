@@ -1213,18 +1213,16 @@ void FC_FUNC_ (prepare_mpi_buffers_device,
     size_mpi_buffer = NDIM*(mp->max_nibool_interfaces_cm)*(mp->num_interfaces_crust_mantle);
 
     // allocates MPI buffer for exchange with CPU
-    //daniel todo mpi
-    //if (mp->use_cuda_aware_mpi){
-    //  // CUDA-aware MPI
-    //  // buffers already on device
-    //  mp->d_send_accel_buffer_crust_mantle = NULL;
-    //  mp->d_b_send_accel_buffer_crust_mantle = NULL;
-    //} else {
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the MPI buffers are allocated on the device by the Fortran side
+      // (see read_mesh_databases.F90) - no staging buffer needed here
+      // note: the fields are already NULL-initialized by gpuInitialize_buffers()
+    } else {
       gpuMalloc_realw (&mp->d_send_accel_buffer_crust_mantle, size_mpi_buffer);
       if (mp->simulation_type == 3) {
         gpuMalloc_realw (&mp->d_b_send_accel_buffer_crust_mantle, size_mpi_buffer);
       }
-    //}
+    }
 
     // asynchronous MPI buffer
     if (mp->GPU_ASYNC_COPY) {
@@ -1286,9 +1284,15 @@ void FC_FUNC_ (prepare_mpi_buffers_device,
 
     size_mpi_buffer = NDIM * (mp->max_nibool_interfaces_ic) * (mp->num_interfaces_inner_core);
 
-    gpuMalloc_realw (&mp->d_send_accel_buffer_inner_core, size_mpi_buffer);
-    if (mp->simulation_type == 3) {
-      gpuMalloc_realw (&mp->d_b_send_accel_buffer_inner_core, size_mpi_buffer);
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the MPI buffers are allocated on the device by the Fortran side
+      // (see read_mesh_databases.F90) - no staging buffer needed here
+      // note: the fields are already NULL-initialized by gpuInitialize_buffers()
+    } else {
+      gpuMalloc_realw (&mp->d_send_accel_buffer_inner_core, size_mpi_buffer);
+      if (mp->simulation_type == 3) {
+        gpuMalloc_realw (&mp->d_b_send_accel_buffer_inner_core, size_mpi_buffer);
+      }
     }
 
     // asynchronous MPI buffer
@@ -1355,9 +1359,15 @@ void FC_FUNC_ (prepare_mpi_buffers_device,
     size_mpi_buffer = (mp->max_nibool_interfaces_oc)*(mp->num_interfaces_outer_core);
 
     // allocates MPI buffer for exchange with CPU
-    gpuMalloc_realw (&mp->d_send_accel_buffer_outer_core, size_mpi_buffer);
-    if (mp->simulation_type == 3) {
-      gpuMalloc_realw (&mp->d_b_send_accel_buffer_outer_core, size_mpi_buffer);
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the MPI buffers are allocated on the device by the Fortran side
+      // (see read_mesh_databases.F90) - no staging buffer needed here
+      // note: the fields are already NULL-initialized by gpuInitialize_buffers()
+    } else {
+      gpuMalloc_realw (&mp->d_send_accel_buffer_outer_core, size_mpi_buffer);
+      if (mp->simulation_type == 3) {
+        gpuMalloc_realw (&mp->d_b_send_accel_buffer_outer_core, size_mpi_buffer);
+      }
     }
 
     // asynchronous MPI buffer
@@ -3065,20 +3075,26 @@ void FC_FUNC_ (prepare_cleanup_device,
   if (mp->num_interfaces_crust_mantle > 0) {
     gpuFree (&mp->d_nibool_interfaces_crust_mantle);
     gpuFree (&mp->d_ibool_interfaces_crust_mantle);
-    gpuFree (&mp->d_send_accel_buffer_crust_mantle);
-    if (mp->simulation_type == 3) gpuFree (&mp->d_b_send_accel_buffer_crust_mantle);
+    if (! (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS)) {
+      gpuFree (&mp->d_send_accel_buffer_crust_mantle);
+      if (mp->simulation_type == 3) gpuFree (&mp->d_b_send_accel_buffer_crust_mantle);
+    }
   }
   if (mp->num_interfaces_inner_core > 0) {
     gpuFree (&mp->d_nibool_interfaces_inner_core);
     gpuFree (&mp->d_ibool_interfaces_inner_core);
-    gpuFree (&mp->d_send_accel_buffer_inner_core);
-    if (mp->simulation_type == 3) gpuFree (&mp->d_b_send_accel_buffer_inner_core);
+    if (! (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS)) {
+      gpuFree (&mp->d_send_accel_buffer_inner_core);
+      if (mp->simulation_type == 3) gpuFree (&mp->d_b_send_accel_buffer_inner_core);
+    }
   }
   if (mp->num_interfaces_outer_core > 0) {
     gpuFree (&mp->d_nibool_interfaces_outer_core);
     gpuFree (&mp->d_ibool_interfaces_outer_core);
-    gpuFree (&mp->d_send_accel_buffer_outer_core);
-    if (mp->simulation_type == 3) gpuFree (&mp->d_b_send_accel_buffer_outer_core);
+    if (! (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS)) {
+      gpuFree (&mp->d_send_accel_buffer_outer_core);
+      if (mp->simulation_type == 3) gpuFree (&mp->d_b_send_accel_buffer_outer_core);
+    }
   }
 
   //------------------------------------------

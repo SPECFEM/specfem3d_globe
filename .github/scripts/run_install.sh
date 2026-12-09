@@ -216,7 +216,9 @@ if [ "${CUDA}" == "true" ]; then
   # if it doesn't work yet with error:
   #   E:Conflicting values set for option Signed-By regarding source
   # remove outdated key:
-  sudo apt-key del 7fa2af80
+  if command -v apt-key >/dev/null 2>&1; then
+    sudo apt-key del 7fa2af80
+  fi
   sudo sed -i '/developer\.download\.nvidia\.com\/compute\/cuda\/repos/d' /etc/apt/sources.list
   sudo rm -f /etc/apt/sources.d/cuda*.list
   sudo rm -f /etc/apt/sources.list.d/cuda.list

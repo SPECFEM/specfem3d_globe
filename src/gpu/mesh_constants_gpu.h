@@ -426,6 +426,26 @@ typedef double realw;
 //#define USE_CUDA_GRAPHS
 #endif
 
+// CUDA-aware MPI
+// with CUDA-aware MPI the MPI buffers are allocated on the device by the Fortran side
+// (see read_mesh_databases.F90), so the GPU-side staging buffers are not needed.
+// note: the OpenCL backend is excluded - once the staging buffer and the Fortran buffer
+//       are the same cl_mem, the copy would return CL_MEM_COPY_OVERLAP.
+#if defined(USE_OPENCL)
+#define GPU_USE_DEVICE_MPI_BUFFERS 0
+#else
+#define GPU_USE_DEVICE_MPI_BUFFERS 1
+#endif
+
+// explicit switch for the device-to-device copies that CUDA-aware MPI uses to move
+// staging-buffer data into the Fortran MPI buffers.
+// Set to 0 to skip these copies, but keep it at 1 when the buffers are still staged (OpenCL).
+#if defined(USE_OPENCL)
+#define GPU_USE_DEVICE_MPI_BUFFER_COPY 1
+#else
+#define GPU_USE_DEVICE_MPI_BUFFER_COPY 0
+#endif
+
 /*----------------------------------------------------------------------------------------------- */
 
 // kernel block size for updating displacements/potential (Newmark time scheme)

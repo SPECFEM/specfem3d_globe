@@ -74,7 +74,20 @@ void FC_FUNC_(transfer_boun_pot_from_device,
 
   if (*FORWARD_OR_ADJOINT == 1) {
     accel = mp->d_accel_outer_core;
-    buffer = mp->d_send_accel_buffer_outer_core;
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the received buffer is already on the device
+#ifdef USE_OPENCL
+      if (run_opencl) { exit_on_error("Error invalid GPU_USE_DEVICE_MPI_BUFFERS in transfer_boun_pot_from_device() routine"); }
+#endif
+#ifdef USE_CUDA
+      if (run_cuda) { buffer.cuda = send_buffer; }
+#endif
+#ifdef USE_HIP
+      if (run_hip) { buffer.hip = send_buffer; }
+#endif
+    } else {
+      buffer = mp->d_send_accel_buffer_outer_core;
+    }
     if (mp->use_cuda_aware_mpi){
       // CUDA-aware MPI (buffer allocated on device)
       h_buffer = send_buffer;
@@ -87,7 +100,20 @@ void FC_FUNC_(transfer_boun_pot_from_device,
     // debug
     DEBUG_BACKWARD_ASSEMBLY_OC ();
     accel = mp->d_b_accel_outer_core;
-    buffer = mp->d_b_send_accel_buffer_outer_core;
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the received buffer is already on the device
+#ifdef USE_OPENCL
+      if (run_opencl) { exit_on_error("Error invalid GPU_USE_DEVICE_MPI_BUFFERS in transfer_boun_pot_from_device() routine"); }
+#endif
+#ifdef USE_CUDA
+      if (run_cuda) { buffer.cuda = send_buffer; }
+#endif
+#ifdef USE_HIP
+      if (run_hip) { buffer.hip = send_buffer; }
+#endif
+    } else {
+      buffer = mp->d_b_send_accel_buffer_outer_core;
+    }
     if (mp->use_cuda_aware_mpi){
       // CUDA-aware MPI (buffer allocated on device)
       h_buffer = send_buffer;
@@ -129,9 +155,11 @@ void FC_FUNC_(transfer_boun_pot_from_device,
       gpuReleaseCopyEvent(mp);
 
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        clCheck (clEnqueueCopyBuffer (mocl.copy_queue, buffer.ocl, (cl_mem) h_buffer, 0, 0, size_mpi_buffer * sizeof (realw),
-                                      1, &kernel_evt, &mp->last_copy_evt));
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          clCheck (clEnqueueCopyBuffer (mocl.copy_queue, buffer.ocl, (cl_mem) h_buffer, 0, 0, size_mpi_buffer * sizeof (realw),
+                                        1, &kernel_evt, &mp->last_copy_evt));
+        }
       }else{
         // copies buffer to CPU
         clCheck (clEnqueueReadBuffer (mocl.copy_queue, buffer.ocl, CL_FALSE, 0,
@@ -141,9 +169,11 @@ void FC_FUNC_(transfer_boun_pot_from_device,
     } else {
       // blocking copy
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        clCheck (clEnqueueCopyBuffer (mocl.command_queue, buffer.ocl, (cl_mem) h_buffer, 0, 0, size_mpi_buffer * sizeof (realw),
-                                      0, NULL, NULL));
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          clCheck (clEnqueueCopyBuffer (mocl.command_queue, buffer.ocl, (cl_mem) h_buffer, 0, 0, size_mpi_buffer * sizeof (realw),
+                                        0, NULL, NULL));
+        }
       }else{
         // copies buffer to CPU
         clCheck (clEnqueueReadBuffer (mocl.command_queue, buffer.ocl, CL_TRUE, 0,
@@ -173,8 +203,10 @@ void FC_FUNC_(transfer_boun_pot_from_device,
       cudaStreamSynchronize(mp->compute_stream.cuda);
       // copies buffer to CPU
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        cudaMemcpyAsync(h_buffer,buffer.cuda,size_mpi_buffer*sizeof(realw),cudaMemcpyDeviceToDevice,mp->copy_stream.cuda);
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          cudaMemcpyAsync(h_buffer,buffer.cuda,size_mpi_buffer*sizeof(realw),cudaMemcpyDeviceToDevice,mp->copy_stream.cuda);
+        }
       }else{
         // copies buffer to CPU
         cudaMemcpyAsync(h_buffer,buffer.cuda,size_mpi_buffer*sizeof(realw),cudaMemcpyDeviceToHost,mp->copy_stream.cuda);
@@ -182,9 +214,11 @@ void FC_FUNC_(transfer_boun_pot_from_device,
     } else {
       // synchronous copy
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        print_CUDA_error_if_any(cudaMemcpy(send_buffer,buffer.cuda,size_mpi_buffer*sizeof(realw),
-                                           cudaMemcpyDeviceToDevice),98000);
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          print_CUDA_error_if_any(cudaMemcpy(send_buffer,buffer.cuda,size_mpi_buffer*sizeof(realw),
+                                             cudaMemcpyDeviceToDevice),98000);
+        }
       }else{
         // copies buffer to CPU
         print_CUDA_error_if_any(cudaMemcpy(send_buffer,buffer.cuda,size_mpi_buffer*sizeof(realw),
@@ -212,19 +246,22 @@ void FC_FUNC_(transfer_boun_pot_from_device,
       hipStreamSynchronize(mp->compute_stream.hip);
       // copies buffer to CPU
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        hipMemcpyAsync(h_buffer,buffer.hip,size_mpi_buffer*sizeof(realw),hipMemcpyDeviceToDevice,mp->copy_stream.hip);
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          hipMemcpyAsync(h_buffer,buffer.hip,size_mpi_buffer*sizeof(realw),hipMemcpyDeviceToDevice,mp->copy_stream.hip);
+        }
       }else{
         // copies buffer to CPU
         hipMemcpyAsync(h_buffer,buffer.hip,size_mpi_buffer*sizeof(realw),hipMemcpyDeviceToHost,mp->copy_stream.hip);
       }
     } else {
       // synchronous copy
-      // synchronous copy
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        print_HIP_error_if_any(hipMemcpy(send_buffer,buffer.hip,size_mpi_buffer*sizeof(realw),
-                                           hipMemcpyDeviceToDevice),98000);
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          print_HIP_error_if_any(hipMemcpy(send_buffer,buffer.hip,size_mpi_buffer*sizeof(realw),
+                                             hipMemcpyDeviceToDevice),98000);
+        }
       }else{
         // copies buffer to CPU
         print_HIP_error_if_any(hipMemcpy(send_buffer,buffer.hip,size_mpi_buffer*sizeof(realw),
@@ -276,13 +313,39 @@ void FC_FUNC_ (transfer_asmbl_pot_to_device,
 
   if (*FORWARD_OR_ADJOINT == 1) {
     accel = mp->d_accel_outer_core;
-    buffer = mp->d_send_accel_buffer_outer_core;
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the received buffer is already on the device
+#ifdef USE_OPENCL
+      if (run_opencl) { exit_on_error("Error invalid GPU_USE_DEVICE_MPI_BUFFERS in transfer_asmbl_pot_to_device() routine"); }
+#endif
+#ifdef USE_CUDA
+      if (run_cuda) { buffer.cuda = buffer_recv_scalar; }
+#endif
+#ifdef USE_HIP
+      if (run_hip) { buffer.hip = buffer_recv_scalar; }
+#endif
+    } else {
+      buffer = mp->d_send_accel_buffer_outer_core;
+    }
   } else {
     // backward fields
     // debug
     DEBUG_BACKWARD_ASSEMBLY_OC ();
     accel = mp->d_b_accel_outer_core;
-    buffer = mp->d_b_send_accel_buffer_outer_core;
+    if (mp->use_cuda_aware_mpi && GPU_USE_DEVICE_MPI_BUFFERS) {
+      // CUDA-aware MPI: the received buffer is already on the device
+#ifdef USE_OPENCL
+      if (run_opencl) { exit_on_error("Error invalid GPU_USE_DEVICE_MPI_BUFFERS in transfer_asmbl_pot_to_device() routine"); }
+#endif
+#ifdef USE_CUDA
+      if (run_cuda) { buffer.cuda = buffer_recv_scalar; }
+#endif
+#ifdef USE_HIP
+      if (run_hip) { buffer.hip = buffer_recv_scalar; }
+#endif
+    } else {
+      buffer = mp->d_b_send_accel_buffer_outer_core;
+    }
   }
 
 #ifdef USE_OPENCL
@@ -303,9 +366,11 @@ void FC_FUNC_ (transfer_asmbl_pot_to_device,
     }else{
       // copies scalar buffer onto GPU
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        clCheck (clEnqueueCopyBuffer (mocl.command_queue, (cl_mem) buffer_recv_scalar, buffer.ocl, 0, 0, size_mpi_buffer * sizeof (realw),
-                                      0, NULL, NULL));
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          clCheck (clEnqueueCopyBuffer (mocl.command_queue, (cl_mem) buffer_recv_scalar, buffer.ocl, 0, 0, size_mpi_buffer * sizeof (realw),
+                                        0, NULL, NULL));
+        }
       }else{
         // copies from host to device
         clCheck (clEnqueueWriteBuffer (mocl.command_queue, buffer.ocl, CL_TRUE, 0, size_mpi_buffer * sizeof (realw),
@@ -346,9 +411,11 @@ void FC_FUNC_ (transfer_asmbl_pot_to_device,
     }else{
       // copies scalar buffer onto GPU
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        print_CUDA_error_if_any(cudaMemcpy(buffer.cuda, buffer_recv_scalar,size_mpi_buffer*sizeof(realw),
-                                           cudaMemcpyDeviceToDevice),99000);
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          print_CUDA_error_if_any(cudaMemcpy(buffer.cuda, buffer_recv_scalar,size_mpi_buffer*sizeof(realw),
+                                             cudaMemcpyDeviceToDevice),99000);
+        }
       }else{
         // buffer copy from CPU
         print_CUDA_error_if_any(cudaMemcpy(buffer.cuda, buffer_recv_scalar,size_mpi_buffer*sizeof(realw),
@@ -379,9 +446,11 @@ void FC_FUNC_ (transfer_asmbl_pot_to_device,
     }else{
       // copies scalar buffer onto GPU
       if (mp->use_cuda_aware_mpi){
-        // CUDA-aware MPI copies buffers on GPU
-        print_HIP_error_if_any(hipMemcpy(buffer.hip, buffer_recv_scalar,size_mpi_buffer*sizeof(realw),
-                                         hipMemcpyDeviceToDevice),99000);
+        if (GPU_USE_DEVICE_MPI_BUFFER_COPY){
+          // CUDA-aware MPI copies buffers on GPU
+          print_HIP_error_if_any(hipMemcpy(buffer.hip, buffer_recv_scalar,size_mpi_buffer*sizeof(realw),
+                                           hipMemcpyDeviceToDevice),99000);
+        }
       }else{
         // copies buffer from CPU
         print_HIP_error_if_any(hipMemcpy(buffer.hip, buffer_recv_scalar,size_mpi_buffer*sizeof(realw),

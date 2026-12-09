@@ -1062,11 +1062,11 @@
 !-------------------------------------------------------------------------------------------------
 !
 
-
-  subroutine rotate_tensor_global_to_radial_vector(cij_kl,cij_kl_spherical,theta_in,phi_in)
+  subroutine rotate_tensor_global_to_radial_kernel(cij_kl,cij_kl_spherical,theta_in,phi_in)
 
 ! Purpose : compute the kernels in r,theta,phi (cij_kl_spherical)
-! from the kernels in x,y,z (cij_kl) (x,y,z to r,theta,phi)
+!           from the kernels in x,y,z (cij_kl) (x,y,z to r,theta,phi)
+!
 ! At r,theta,phi fixed
 ! theta and phi are in radians
 
@@ -1085,6 +1085,18 @@
 ! where the Cij (Voigt's notation) are defined as function of
 ! the components of the elastic tensor in spherical coordinates
 ! by eq. (A.1) of Chen & Tromp, GJI 168 (2007)
+
+! This routine rotates the kernel components K_Cijkl from the Cartesian reference frame to the radial reference frame.
+! The kernel components have been computed so far by routine compute_strain_product(), which used the Voigt notation
+! and summed contributions of symmetric products already (given C_ijkl == C_klij == C_jikl == C_ijlk and eps_ij == eps_ji).
+!
+! For example, c14^folded = prod(4)  = 2._CUSTOM_REAL * (eps(1) * b_eps(4) + eps(4) * b_eps(1))
+!              c44^folded = prod(16) = 4._CUSTOM_REAL * eps(4) * b_eps(4)
+!
+! These "folding factors" will need to be undone before rotating the kernel and re-applied afterwards.
+!
+! Note that this is different to when we just need to rotate the elastic tensor C_ijkl as handled
+! in routine rotate_tensor_global_to_radial_vector().
 
   use constants
 
@@ -1108,27 +1120,29 @@
   phi = dble(phi_in)
 
   ! input SPECFEM reference
+  ! remove folding factors so it is the components of K_Cijkl
+  ! see subroutine compute_strain_product()
   c11 = cij_kl(1)
-  c12 = cij_kl(2)
-  c13 = cij_kl(3)
-  c14 = cij_kl(4)
-  c15 = cij_kl(5)
-  c16 = cij_kl(6)
+  c12 = 0.5d0 * cij_kl(2)
+  c13 = 0.5d0 * cij_kl(3)
+  c14 = 0.25d0 * cij_kl(4)
+  c15 = 0.25d0 * cij_kl(5)
+  c16 = 0.25d0 * cij_kl(6)
   c22 = cij_kl(7)
-  c23 = cij_kl(8)
-  c24 = cij_kl(9)
-  c25 = cij_kl(10)
-  c26 = cij_kl(11)
+  c23 = 0.5d0 * cij_kl(8)
+  c24 = 0.25d0 * cij_kl(9)
+  c25 = 0.25d0 * cij_kl(10)
+  c26 = 0.25d0 * cij_kl(11)
   c33 = cij_kl(12)
-  c34 = cij_kl(13)
-  c35 = cij_kl(14)
-  c36 = cij_kl(15)
-  c44 = cij_kl(16)
-  c45 = cij_kl(17)
-  c46 = cij_kl(18)
-  c55 = cij_kl(19)
-  c56 = cij_kl(20)
-  c66 = cij_kl(21)
+  c34 = 0.25d0 * cij_kl(13)
+  c35 = 0.25d0 * cij_kl(14)
+  c36 = 0.25d0 * cij_kl(15)
+  c44 = 0.25d0 * cij_kl(16)
+  c45 = 0.125d0 * cij_kl(17)
+  c46 = 0.125d0 * cij_kl(18)
+  c55 = 0.25d0 * cij_kl(19)
+  c56 = 0.125d0 * cij_kl(20)
+  c66 = 0.25d0 * cij_kl(21)
 
   call rotate_tensor_global_to_radial(theta,phi, &
                                       d11,d12,d13,d14,d15,d16,d22,d23,d24,d25,d26, &
@@ -1137,28 +1151,28 @@
                                       c33,c34,c35,c36,c44,c45,c46,c55,c56,c66)
 
   ! return radial reference
+  ! re-apply the folding factors
   cij_kl_spherical(1) = real(d11,kind=CUSTOM_REAL)
-  cij_kl_spherical(2) = real(d12,kind=CUSTOM_REAL)
-  cij_kl_spherical(3) = real(d13,kind=CUSTOM_REAL)
-  cij_kl_spherical(4) = real(d14,kind=CUSTOM_REAL)
-  cij_kl_spherical(5) = real(d15,kind=CUSTOM_REAL)
-  cij_kl_spherical(6) = real(d16,kind=CUSTOM_REAL)
+  cij_kl_spherical(2) = real(2.0d0 * d12,kind=CUSTOM_REAL)
+  cij_kl_spherical(3) = real(2.0d0 * d13,kind=CUSTOM_REAL)
+  cij_kl_spherical(4) = real(4.0d0 * d14,kind=CUSTOM_REAL)
+  cij_kl_spherical(5) = real(4.0d0 * d15,kind=CUSTOM_REAL)
+  cij_kl_spherical(6) = real(4.0d0 * d16,kind=CUSTOM_REAL)
   cij_kl_spherical(7) = real(d22,kind=CUSTOM_REAL)
-  cij_kl_spherical(8) = real(d23,kind=CUSTOM_REAL)
-  cij_kl_spherical(9) = real(d24,kind=CUSTOM_REAL)
-  cij_kl_spherical(10) = real(d25,kind=CUSTOM_REAL)
-  cij_kl_spherical(11) = real(d26,kind=CUSTOM_REAL)
+  cij_kl_spherical(8) = real(2.0d0 * d23,kind=CUSTOM_REAL)
+  cij_kl_spherical(9) = real(4.0d0 * d24,kind=CUSTOM_REAL)
+  cij_kl_spherical(10) = real(4.0d0 * d25,kind=CUSTOM_REAL)
+  cij_kl_spherical(11) = real(4.0d0 * d26,kind=CUSTOM_REAL)
   cij_kl_spherical(12) = real(d33,kind=CUSTOM_REAL)
-  cij_kl_spherical(13) = real(d34,kind=CUSTOM_REAL)
-  cij_kl_spherical(14) = real(d35,kind=CUSTOM_REAL)
-  cij_kl_spherical(15) = real(d36,kind=CUSTOM_REAL)
-  cij_kl_spherical(16) = real(d44,kind=CUSTOM_REAL)
-  cij_kl_spherical(17) = real(d45,kind=CUSTOM_REAL)
-  cij_kl_spherical(18) = real(d46,kind=CUSTOM_REAL)
-  cij_kl_spherical(19) = real(d55,kind=CUSTOM_REAL)
-  cij_kl_spherical(20) = real(d56,kind=CUSTOM_REAL)
-  cij_kl_spherical(21) = real(d66,kind=CUSTOM_REAL)
-
+  cij_kl_spherical(13) = real(4.0d0 * d34,kind=CUSTOM_REAL)
+  cij_kl_spherical(14) = real(4.0d0 * d35,kind=CUSTOM_REAL)
+  cij_kl_spherical(15) = real(4.0d0 * d36,kind=CUSTOM_REAL)
+  cij_kl_spherical(16) = real(4.0d0 * d44,kind=CUSTOM_REAL)
+  cij_kl_spherical(17) = real(8.0d0 * d45,kind=CUSTOM_REAL)
+  cij_kl_spherical(18) = real(8.0d0 * d46,kind=CUSTOM_REAL)
+  cij_kl_spherical(19) = real(4.0d0 * d55,kind=CUSTOM_REAL)
+  cij_kl_spherical(20) = real(8.0d0 * d56,kind=CUSTOM_REAL)
+  cij_kl_spherical(21) = real(4.0d0 * d66,kind=CUSTOM_REAL)
 
 ! for reference, original routine...
 !
@@ -1494,6 +1508,105 @@
 !      cij_kl(18))* costhreephi + &
 !      (-cij_kl(4) + cij_kl(9) + cij_kl(20))* sinphi - (cij_kl(4) - cij_kl(9) + &
 !      cij_kl(20))* sinthreephi)* sintwotheta)
+
+  end subroutine rotate_tensor_global_to_radial_kernel
+
+!
+!-------------------------------------------------------------------------------------------------
+!
+
+
+  subroutine rotate_tensor_global_to_radial_vector(cij,cij_spherical,theta_in,phi_in)
+
+! compute the elastic tensor in r,theta,phi (cij_spherical) from the tensor in x,y,z (cij) (x,y,z to r,theta,phi)
+!
+! At r,theta,phi fixed, theta and phi are in radians
+
+! Definition of the output array cij_spherical :
+! cij_spherical(1) = C11 ; cij_spherical(2) = C12 ; cij_spherical(3) = C13
+! cij_spherical(4) = C14 ; cij_spherical(5) = C15 ; cij_spherical(6) = C16
+! cij_spherical(7) = C22 ; cij_spherical(8) = C23 ; cij_spherical(9) = C24
+! cij_spherical(10) = C25 ; cij_spherical(11) = C26 ; cij_spherical(12) = C33
+! cij_spherical(13) = C34 ; cij_spherical(14) = C35 ; cij_spherical(15) = C36
+! cij_spherical(16) = C44 ; cij_spherical(17) = C45 ; cij_spherical(18) = C46
+! cij_spherical(19) = C55 ; cij_spherical(20) = C56 ; cij_spherical(21) = C66
+!
+! where the Cij (Voigt's notation) are defined as function of
+! the components of the elastic tensor in spherical coordinates
+! by eq. (A.1) of Chen & Tromp, GJI 168 (2007)
+
+  use constants
+
+  implicit none
+
+  real(kind=CUSTOM_REAL), dimension(21), intent(in) :: cij
+  real(kind=CUSTOM_REAL), dimension(21), intent(out) :: cij_spherical
+
+  real(kind=CUSTOM_REAL), intent(in) :: theta_in,phi_in
+
+  ! local parameters
+  double precision :: theta,phi
+  double precision :: d11,d12,d13,d14,d15,d16,d22,d23,d24,d25,d26, &
+                      d33,d34,d35,d36,d44,d45,d46,d55,d56,d66
+
+  double precision :: c11,c12,c13,c14,c15,c16,c22,c23,c24,c25,c26, &
+                      c33,c34,c35,c36,c44,c45,c46,c55,c56,c66
+
+
+  theta = dble(theta_in)
+  phi = dble(phi_in)
+
+  ! input SPECFEM reference
+  c11 = cij(1)
+  c12 = cij(2)
+  c13 = cij(3)
+  c14 = cij(4)
+  c15 = cij(5)
+  c16 = cij(6)
+  c22 = cij(7)
+  c23 = cij(8)
+  c24 = cij(9)
+  c25 = cij(10)
+  c26 = cij(11)
+  c33 = cij(12)
+  c34 = cij(13)
+  c35 = cij(14)
+  c36 = cij(15)
+  c44 = cij(16)
+  c45 = cij(17)
+  c46 = cij(18)
+  c55 = cij(19)
+  c56 = cij(20)
+  c66 = cij(21)
+
+  call rotate_tensor_global_to_radial(theta,phi, &
+                                      d11,d12,d13,d14,d15,d16,d22,d23,d24,d25,d26, &
+                                      d33,d34,d35,d36,d44,d45,d46,d55,d56,d66, &
+                                      c11,c12,c13,c14,c15,c16,c22,c23,c24,c25,c26, &
+                                      c33,c34,c35,c36,c44,c45,c46,c55,c56,c66)
+
+  ! return radial reference
+  cij_spherical(1) = real(d11,kind=CUSTOM_REAL)
+  cij_spherical(2) = real(d12,kind=CUSTOM_REAL)
+  cij_spherical(3) = real(d13,kind=CUSTOM_REAL)
+  cij_spherical(4) = real(d14,kind=CUSTOM_REAL)
+  cij_spherical(5) = real(d15,kind=CUSTOM_REAL)
+  cij_spherical(6) = real(d16,kind=CUSTOM_REAL)
+  cij_spherical(7) = real(d22,kind=CUSTOM_REAL)
+  cij_spherical(8) = real(d23,kind=CUSTOM_REAL)
+  cij_spherical(9) = real(d24,kind=CUSTOM_REAL)
+  cij_spherical(10) = real(d25,kind=CUSTOM_REAL)
+  cij_spherical(11) = real(d26,kind=CUSTOM_REAL)
+  cij_spherical(12) = real(d33,kind=CUSTOM_REAL)
+  cij_spherical(13) = real(d34,kind=CUSTOM_REAL)
+  cij_spherical(14) = real(d35,kind=CUSTOM_REAL)
+  cij_spherical(15) = real(d36,kind=CUSTOM_REAL)
+  cij_spherical(16) = real(d44,kind=CUSTOM_REAL)
+  cij_spherical(17) = real(d45,kind=CUSTOM_REAL)
+  cij_spherical(18) = real(d46,kind=CUSTOM_REAL)
+  cij_spherical(19) = real(d55,kind=CUSTOM_REAL)
+  cij_spherical(20) = real(d56,kind=CUSTOM_REAL)
+  cij_spherical(21) = real(d66,kind=CUSTOM_REAL)
 
   end subroutine rotate_tensor_global_to_radial_vector
 
