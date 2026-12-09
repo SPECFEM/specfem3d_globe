@@ -60,6 +60,17 @@ MODEL            =  EMC_model
 ```
 to read in and use the EMC model.
 
+For models that use transverse isotropic parameters (Vpv,Vph,Vsv,Vsh,Eta), such as FWEA23, append `_tiso` to the model as such:
+```
+MODEL            =  EMC_model_tiso
+```
+Similarly, in the case for models with attenutation parameters (Qmu), appened `_qmu`.
+
+If model has both, the two modifiers can be appended as such:
+```
+MODEL            =  EMC_model_tiso_qmu
+```
+
 Additionally, for local EMC models the mesher `xmeshfem3D` can use parameters to produce local meshes, with a cut-off depth and local doubling layers.
 In `Par_file`, the following settings could be defined, for example in the Alaska model case:
 ```

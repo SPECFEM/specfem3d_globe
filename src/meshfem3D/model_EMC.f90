@@ -223,12 +223,12 @@ module model_emc_par
   character(len=22), dimension(3), parameter :: unitnames_km = (/ character(len=22) :: &
   'km','kilometer','kilometers' /)
   ! density
-  character(len=22), dimension(3), parameter :: unitnames_gcm = (/ character(len=22) :: &
-  'g.cm-3','g.cm-1','grams/centimeter^3' /)  ! Alaska file defines g.cm-1 which is likely an error as density should be g.cm-3
-  character(len=22), dimension(3), parameter :: unitnames_kgcm = (/ character(len=22) :: &
-  'kg.cm-3','kg.cm-1','kilograms/centimeter^3' /)
-  character(len=22), dimension(3), parameter :: unitnames_kgm = (/ character(len=22) :: &
-  'kg.m-3','kg.m-1','kilograms/meter^3' /)
+  character(len=22), dimension(4), parameter :: unitnames_gcm = (/ character(len=22) :: &
+  'g.cm-3','g.cm-1','grams/centimeter^3', 'g/cm^3' /)  ! Alaska file defines g.cm-1 which is likely an error as density should be g.cm-3
+  character(len=22), dimension(4), parameter :: unitnames_kgcm = (/ character(len=22) :: &
+  'kg.cm-3','kg.cm-1','kilograms/centimeter^3', 'kg/cm^3' /)
+  character(len=22), dimension(4), parameter :: unitnames_kgm = (/ character(len=22) :: &
+  'kg.m-3','kg.m-1','kilograms/meter^3', 'kg/m^3' /)
   ! velocity
   character(len=22), dimension(6), parameter :: unitnames_velms = (/ character(len=22) :: &
   'm.s-1','m/s','mps','meter.s-1','meter/s','meters/second' /)
