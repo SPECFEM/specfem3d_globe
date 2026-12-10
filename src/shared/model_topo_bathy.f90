@@ -243,6 +243,7 @@ contains
   real, parameter :: eps = 1.e-8
 
   ! longitude (p) / colatitude (t)
+  ! offset of window point (i,j) from the window centre, converted from grid points to degrees (INITR = grid points per degree)
   p = phi + (i - 1 - (LARG * dr * INITR)/2) / real(INITR)
   t = theta + (j - 1 - (LARG * dr * INITR)/2) / real(INITR)
 
@@ -251,22 +252,43 @@ contains
   if (p >= 360.e0 - eps) p = p - 360.e0
 
   ! colatitude in range [0,180]
-  if (t > 180.e0 - eps) then
-     t = t - 180.e0
-     p = 360.e0 - p
-  else if (t < 0.e0 - eps) then
-     t = 180.e0 + t
-     p = 360.e0 - p
+  ! original:
+  ! this flips to the opposite pole if the window moves over a pole
+  !if (t > 180.e0 - eps) then
+  !   t = t - 180.e0
+  !   p = 360.e0 - p
+  !else if (t < 0.e0 - eps) then
+  !   t = 180.e0 + t
+  !   p = 360.e0 - p
+  !endif
+  !
+  ! new:
+  ! in case window runs past a pole, this reflects colatitude back into [0,180] and moves to the opposite meridian (+180 deg)
+  if (t > 180.e0) then
+     t = 360.e0 - t
+     p = p + 180.e0
+  else if (t < 0.e0) then
+     t = -t
+     p = p + 180.e0
   endif
 
+  ! makes sure longitude stays in range [0,360)
   if (p < 0.e0 - eps) p = p + 360.e0
   if (p >= 360.e0 - eps) p = p - 360.e0
 
-  ii = nint(p * INITR) + 1
+  ! gets nearest grid point
+  ! column index
+  ! original:
+  ! clamps to [1,NBP]
+  !ii = nint(p * INITR) + 1
+  !if (ii < 1) ii = 1
+  !if (ii > NBP) ii = NBP
+  ! new:
+  ! column index NBP+1 (p close to 360 deg) wraps around to column 1 instead of being clamped to NBP, so the
+  ! longitude seam is periodic
+  ii = mod(nint(p * INITR), NBP) + 1
 
-  if (ii < 1) ii = 1
-  if (ii > NBP) ii = NBP
-
+  ! row index
   jj = nint(t * INITR) + 1
 
   if (jj < 1) jj = 1

@@ -572,28 +572,61 @@ end module model_crust_berkeley_par
   real :: t,p
   real, parameter :: eps = 1.e-8
 
+  ! longitude (p) / colatitude (t)
+  ! offset of window point (i,j) from the window centre, converted from grid points to degrees (INITR = grid points per degree)
   p  = phi + (i-1-LARG/2) * dr/real(LARG/2)
   t  = theta + (j-1-LARG/2) * dr/real(LARG/2)
 
+  ! longitude in range [0,360]
   if (p < 0.e0 - eps) p = p + 360.e0
   if (p >= 360.e0 - eps) p = p - 360.e0
 
-  if (t > 180.e0 - eps) then
-    t = t - 180.e0
-    p = 360.e0 - p
-  else if (t < 0.e0 - eps) then
-    t = 180.e0 + t
-    p = 360.e0 - p
+  ! colatitude in range [0,180]
+  ! original:
+  ! this flips to the opposite pole if the window moves over a pole
+  !if (t > 180.e0 - eps) then
+  !   t = t - 180.e0
+  !   p = 360.e0 - p
+  !else if (t < 0.e0 - eps) then
+  !   t = 180.e0 + t
+  !   p = 360.e0 - p
+  !endif
+  !
+  ! new:
+  ! in case window runs past a pole, this reflects colatitude back into [0,180] and moves to the opposite meridian (+180 deg)
+  if (t > 180.e0) then
+     t = 360.e0 - t
+     p = p + 180.e0
+  else if (t < 0.e0) then
+     t = -t
+     p = p + 180.e0
   endif
 
+  ! makes sure longitude stays in range [0,360)
   if (p < 0.e0 - eps) p = p + 360.e0
   if (p >= 360.e0 - eps) p = p - 360.e0
 
-  ii = nint(p/drin) + 1
-  if (ii > NBP) ii = NBP
+  ! gets nearest grid point
+  ! column index
+  ! original:
+  ! clamps to [1,NBP]
+  !ii = nint(p/drin) + 1
+  !if (ii > NBP) ii = NBP
+  ! new:
+  ! p close to 360 deg gives NBP (nint(p/drin) = NBP), which wraps to column 1 (0 deg) instead of being clamped, so the
+  ! longitude seam is periodic
+  ii = mod(nint(p/drin), NBP) + 1
 
+  ! row index
+  ! original:
+  ! stops at index NBT, although moho_start() array is allocated with initial NBT read in (and only decreased afterwards)
+  !jj = nint(t/drin) + 1
+  !if (jj > NBT) jj = NBT
+  ! new:
+  ! colatitude is not periodic and the grid stores both 0 and 180 deg, so there are NBT+1 rows
+  ! (NBT was decremented in read_crustmoho_filtre)
   jj = nint(t/drin) + 1
-  if (jj > NBT) jj = NBT
+  if (jj > NBT+1) jj = NBT+1
 
   thetar = t
   phir  = p
@@ -744,7 +777,7 @@ end module model_crust_berkeley_par
   read(unit,*) NBP,NBT,drin
 
   ! checks
-  if (drin /= 2.) STOP 'read_crust_filtre: dr muste be == 2'
+  if (drin /= 2.) STOP 'read_crust_filtre: dr must be == 2'
 
   ! allocates moho array
   allocate(moho_start(NBP,NBT))
@@ -760,6 +793,7 @@ end module model_crust_berkeley_par
   ! convert to km
   moho_start(:,:) = moho_start(:,:) / 1000.0
 
+  ! decrements NBT
   NBT = NBT - 1
 
   end subroutine read_crustmoho_filtre
