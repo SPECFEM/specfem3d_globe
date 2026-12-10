@@ -134,8 +134,8 @@
     ! returns initial guess point
     iglob = ibool(ix_initial_guess,iy_initial_guess,iz_initial_guess,ispec_selected)
     x = dble(xstore(iglob))
-    y = dble(xstore(iglob))
-    z = dble(xstore(iglob))
+    y = dble(ystore(iglob))
+    z = dble(zstore(iglob))
 
     ! compute final distance between asked and found (converted to km)
     dx = x_target-x
