@@ -293,21 +293,25 @@
   tei = pxy0*ict0 + x0 - pxy0
   fi = pxy0*icp0 + y0 - pxy0
 
+!***  corner 1 = (ict0,icp0): same colatitude, same longitude node
 !***  d1=de(tet,ph,tei,fi)
 
-  d1 = dsqrt(((tei - tet)**2) + ((fi - ph)**2)*(dsin((tet + tei)*DEGREES_TO_RADIANS/2.)**2))
+  d1 = dsqrt(((tei - tet)**2) + ((fi - ph)**2)*(dsin((tet + tei)*DEGREES_TO_RADIANS/2.d0)**2))
 
-!***  d2=de(tet,ph,tei+pxy0,fi)
+!***  corner 2 = (ict0,icp1): same colatitude node, longitude shifted by pxy0
+!***  d2=de(tet,ph,tei,fi+pxy0)
 
-  d2 = dsqrt(((tei - tet + pxy0)**2) + ((fi - ph)**2)*(dsin((tet + tei + pxy0)*DEGREES_TO_RADIANS/2.)**2))
+  d2 = dsqrt(((tei - tet)**2) + ((fi - ph + pxy0)**2)*(dsin((tet + tei)*DEGREES_TO_RADIANS/2.d0)**2))
 
-!***  d3=de(tet,ph,tei,fi+pxy0)
+!***  corner 3 = (ict1,icp0): colatitude shifted by pxy0, same longitude node
+!***  d3=de(tet,ph,tei+pxy0,fi)
 
-  d3 = dsqrt(((tei - tet)**2) + ((fi - ph + pxy0)**2)*(dsin((tet + tei)*DEGREES_TO_RADIANS/2.)**2))
+  d3 = dsqrt(((tei - tet + pxy0)**2) + ((fi - ph)**2)*(dsin((tet + tei + pxy0)*DEGREES_TO_RADIANS/2.d0)**2))
 
+!***  corner 4 = (ict1,icp1): colatitude and longitude shifted
 !***  d4=de(tet,ph,tei+pxy0,fi+pxy0)
 
-  d4 = dsqrt(((tei - tet + pxy0)**2) + ((fi - ph + pxy0)**2)*(dsin((tet + tei + pxy0)*DEGREES_TO_RADIANS/2.)**2))
+  d4 = dsqrt(((tei - tet + pxy0)**2) + ((fi - ph + pxy0)**2)*(dsin((tet + tei + pxy0)*DEGREES_TO_RADIANS/2.d0)**2))
 
   sd = d2*d3*d4 + d1*d2*d4 + d1*d3*d4 + d1*d2*d3
   thickness = pro(icz0) - pro(icz1)
@@ -324,10 +328,10 @@
      else
       dpr1 = dprof1/thickness
       dpr2 = dprof2/thickness
-      pc1 = anispara(ipar,1,1)*dpr2+anispara(ipar,2,1)*dpr1
-      pc2 = anispara(ipar,1,2)*dpr2+anispara(ipar,2,2)*dpr1
-      pc3 = anispara(ipar,1,3)*dpr2+anispara(ipar,2,3)*dpr1
-      pc4 = anispara(ipar,1,4)*dpr2+anispara(ipar,2,4)*dpr1
+      pc1 = anispara(ipar,1,1)*dpr2 + anispara(ipar,2,1)*dpr1
+      pc2 = anispara(ipar,1,2)*dpr2 + anispara(ipar,2,2)*dpr1
+      pc3 = anispara(ipar,1,3)*dpr2 + anispara(ipar,2,3)*dpr1
+      pc4 = anispara(ipar,1,4)*dpr2 + anispara(ipar,2,4)*dpr1
      endif
      param = pc1*d2*d3*d4 + pc2*d1*d3*d4 + pc3*d1*d2*d4 + pc4*d1*d2*d3
      param = param/sd
