@@ -990,7 +990,7 @@
       ! adds hetergeneous perturbations (isotropic)
       call model_heterogen_mantle(ispec,i,j,k,r_used,theta,phi,dvs,dvp,drho)
       vpv = vpv*(1.0d0+dvp)
-      vph = vpv*(1.0d0+dvp)
+      vph = vph*(1.0d0+dvp)
       vsv = vsv*(1.0d0+dvs)
       vsh = vsh*(1.0d0+dvs)
       rho = rho*(1.0d0+drho)
