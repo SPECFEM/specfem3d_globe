@@ -823,18 +823,14 @@
           xrad = sngl(r_used*R_PLANET_KM)
           call model_s362ani_subshsv(xcolat,xlon,xrad,xdvsh,xdvsv,xdvph,xdvpv)
 
-          if (TRANSVERSE_ISOTROPY) then
-            ! tiso perturbation
-            vpv = vpv*(1.0d0+dble(xdvpv))
-            vph = vph*(1.0d0+dble(xdvph))
-            vsv = vsv*(1.0d0+dble(xdvsv))
-            vsh = vsh*(1.0d0+dble(xdvsh))
-          else
-            ! isotropic model
-            vpv = vpv+xdvpv
-            vph = vph+xdvph
-            vsv = vsv+xdvsv
-            vsh = vsh+xdvsh
+          ! applies relative perturbations
+          vpv = vpv*(1.0d0+dble(xdvpv))
+          vph = vph*(1.0d0+dble(xdvph))
+          vsv = vsv*(1.0d0+dble(xdvsv))
+          vsh = vsh*(1.0d0+dble(xdvsh))
+
+          ! isotropic model
+          if (.not. TRANSVERSE_ISOTROPY) then
             ! isotropic average (considers anisotropic parameterization eta,vsv,vsh,vpv,vph)
             vp = sqrt(((8.d0+4.d0*eta_aniso)*vph*vph + 3.d0*vpv*vpv &
                       + (8.d0 - 8.d0*eta_aniso)*vsv*vsv)/15.d0)
