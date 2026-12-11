@@ -1936,7 +1936,7 @@
   ! anisotropic kernels
   real(kind=CUSTOM_REAL) :: scale_kl_ani,scale_kl_rho,scaleval,scale_GPa
   real(kind=CUSTOM_REAL) :: A,C,F,L,N
-  real(kind=CUSTOM_REAL) :: muvl,muhl,kappavl,eta ! kappahl
+  real(kind=CUSTOM_REAL) :: muvl,muhl,kappavl,eta  !kappahl
   real(kind=CUSTOM_REAL) :: rhonotprime_kl
   real(kind=CUSTOM_REAL) :: K_C11,K_C12,K_C13,K_C22,K_C23,K_C33,K_C44,K_C55,K_C66
   real(kind=CUSTOM_REAL), dimension(5) :: an_kl
@@ -2102,6 +2102,7 @@
               N = 0.5_CUSTOM_REAL * (c11store_inner_core(i,j,k,ispec) - c12store_inner_core(i,j,k,ispec))
               L = c44store_inner_core(i,j,k,ispec)
               F = c13store_inner_core(i,j,k,ispec)
+              eta = F / (A - 2._CUSTOM_REAL * L)
 
               ! K_rho (primary kernel, for a parameterization (A,C,L,N,F,rho) )
               rhonotprime_kl = rhol * rho_kl_inner_core(i,j,k,ispec) / scale_kl_rho
@@ -2146,7 +2147,6 @@
               kappavl = C - FOUR_THIRDS * L
               !kappahl = A - FOUR_THIRDS * N  ! not used - bulk c parameterization assumes kappah == kappav
               kappal = kappavl
-              eta = F / (A - 2._CUSTOM_REAL * L)
 
               betav_sq = muvl / rhol
               betah_sq = muhl / rhol

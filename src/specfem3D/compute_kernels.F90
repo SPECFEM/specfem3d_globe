@@ -587,6 +587,16 @@
                 tempz3l = tempz3l +  b_vector_displ_outer_core(3,ibool_outer_core(i,j,l,ispec)) * hprime_zz(k,l)
               enddo
 
+              xixl = xix_outer_core(i,j,k,ispec)
+              xiyl = xiy_outer_core(i,j,k,ispec)
+              xizl = xiz_outer_core(i,j,k,ispec)
+              etaxl = etax_outer_core(i,j,k,ispec)
+              etayl = etay_outer_core(i,j,k,ispec)
+              etazl = etaz_outer_core(i,j,k,ispec)
+              gammaxl = gammax_outer_core(i,j,k,ispec)
+              gammayl = gammay_outer_core(i,j,k,ispec)
+              gammazl = gammaz_outer_core(i,j,k,ispec)
+
               !deviatoric strain
               b_eps_trace_over_3 = ONE_THIRD * (xixl*tempx1l + etaxl*tempx2l + gammaxl*tempx3l &
                                               + xiyl*tempy1l + etayl*tempy2l + gammayl*tempy3l &
@@ -597,13 +607,13 @@
               b_epsilondev_loc(2) = xiyl*tempy1l + etayl*tempy2l + gammayl*tempy3l - b_eps_trace_over_3
               ! epsdev_xy
               b_epsilondev_loc(3) = 0.5*( xiyl*tempx1l + etayl*tempx2l + gammayl*tempx3l &
-                                        + xixl*tempy1l + etaxl*tempy2l + gammaxl*tempy3l ) - b_eps_trace_over_3
+                                        + xixl*tempy1l + etaxl*tempy2l + gammaxl*tempy3l )
               ! epsdev_xz
               b_epsilondev_loc(4) = 0.5*( xixl*tempz1l + etaxl*tempz2l + gammaxl*tempz3l &
-                                        + xizl*tempx1l + etazl*tempx2l + gammazl*tempx3l ) - b_eps_trace_over_3
+                                        + xizl*tempx1l + etazl*tempx2l + gammazl*tempx3l )
               ! epsdev_yz
               b_epsilondev_loc(5) = 0.5*( xiyl*tempz1l + etayl*tempz2l + gammayl*tempz3l &
-                                        + xizl*tempy1l + etazl*tempy2l + gammazl*tempy3l ) - b_eps_trace_over_3
+                                        + xizl*tempy1l + etazl*tempy2l + gammazl*tempy3l )
 
               tempx1l = 0._CUSTOM_REAL
               tempx2l = 0._CUSTOM_REAL
@@ -642,13 +652,13 @@
               epsilondev_loc(2) = xiyl*tempy1l + etayl*tempy2l + gammayl*tempy3l - eps_trace_over_3
               ! epsdev_xy
               epsilondev_loc(3) = 0.5*( xiyl*tempx1l + etayl*tempx2l + gammayl*tempx3l &
-                                        + xixl*tempy1l + etaxl*tempy2l + gammaxl*tempy3l ) - eps_trace_over_3
+                                        + xixl*tempy1l + etaxl*tempy2l + gammaxl*tempy3l )
               ! epsdev_xz
               epsilondev_loc(4) = 0.5*( xixl*tempz1l + etaxl*tempz2l + gammaxl*tempz3l &
-                                        + xizl*tempx1l + etazl*tempx2l + gammazl*tempx3l ) - eps_trace_over_3
+                                        + xizl*tempx1l + etazl*tempx2l + gammazl*tempx3l )
               ! epsdev_yz
               epsilondev_loc(5) = 0.5*( xiyl*tempz1l + etayl*tempz2l + gammayl*tempz3l &
-                                        + xizl*tempy1l + etazl*tempy2l + gammazl*tempy3l ) - eps_trace_over_3
+                                        + xizl*tempy1l + etazl*tempy2l + gammazl*tempy3l )
 
               beta_kl_outer_core(i,j,k,ispec) =  beta_kl_outer_core(i,j,k,ispec) &
                  + deltat_kl * (epsilondev_loc(1)*b_epsilondev_loc(1) + epsilondev_loc(2)*b_epsilondev_loc(2) &
