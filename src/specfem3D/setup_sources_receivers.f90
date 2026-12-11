@@ -134,6 +134,7 @@
   integer :: ispec,iglob,ier
   integer :: i,j,k,inodes
   double precision ANGULAR_WIDTH_XI_RAD,ANGULAR_WIDTH_ETA_RAD
+  double precision :: lon_span
   ! determines tree points
   logical :: use_midpoints_only
 
@@ -161,18 +162,29 @@
     lat_min = lat_min - LAT_LON_MARGIN
     lat_max = lat_max + LAT_LON_MARGIN
 
-    lon_min = lon_min - LAT_LON_MARGIN
-    lon_max = lon_max + LAT_LON_MARGIN
-
     ! limits latitude to [-90.0,90.0]
     if (lat_min < -90.d0 ) lat_min = -90.d0
     if (lat_max > 90.d0 ) lat_max = 90.d0
 
-    ! limits longitude to [0.0,360.0]
-    if (lon_min < 0.d0 ) lon_min = 0.d0
-    if (lon_min > 360.d0 ) lon_min = 360.d0
-    if (lon_max < 0.d0 ) lon_max = 0.d0
-    if (lon_max > 360.d0 ) lon_max = 360.d0
+    ! adds longitude margin and wraps across [0,360] (or covers full circle for polar slices)
+    if (lon_min <= lon_max) then
+      lon_span = lon_max - lon_min
+    else
+      ! longitude range wraps around meridian
+      lon_span = (360.d0 - lon_min) + lon_max
+    endif
+    ! accounts for margins
+    if (lon_span + 2.d0 * LAT_LON_MARGIN >= 360.d0) then
+      lon_min = 0.d0
+      lon_max = 360.d0
+    else
+      lon_min = lon_min - LAT_LON_MARGIN
+      lon_max = lon_max + LAT_LON_MARGIN
+      if (lon_min < 0.d0 ) lon_min = lon_min + 360.d0
+      if (lon_min > 360.d0 ) lon_min = lon_min - 360.d0
+      if (lon_max < 0.d0 ) lon_max = lon_max + 360.d0
+      if (lon_max > 360.d0 ) lon_max = lon_max - 360.d0
+    endif
 
     ! prepares midpoints coordinates
     allocate(xyz_midpoints(NDIM,nspec),stat=ier)

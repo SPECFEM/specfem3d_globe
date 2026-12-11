@@ -818,14 +818,17 @@
   ! local parameters
   double precision :: x,y,z
   double precision :: r,lat,lon
+  double precision :: lon_180,lon_min_0,lon_max_0,lon_min_180,lon_max_180
   !double precision :: r_min,r_max
   integer :: ispec,i,j,k,iglob
 
   ! initializes
   lat_min = HUGEVAL
   lat_max = -HUGEVAL
-  lon_min = HUGEVAL
-  lon_max = -HUGEVAL
+  lon_min_0 = HUGEVAL
+  lon_max_0 = -HUGEVAL
+  lon_min_180 = HUGEVAL
+  lon_max_180 = -HUGEVAL
   !r_min = HUGEVAL
   !r_max = -HUGEVAL
 
@@ -850,8 +853,14 @@
           if (lat < lat_min ) lat_min = lat
           if (lat > lat_max ) lat_max = lat
 
-          if (lon < lon_min ) lon_min = lon
-          if (lon > lon_max ) lon_max = lon
+          ! checks longitude with wrap-around
+          if (lon < lon_min_0 ) lon_min_0 = lon
+          if (lon > lon_max_0 ) lon_max_0 = lon
+
+          lon_180 = lon
+          if (lon_180 > 180.d0) lon_180 = lon_180 - 360.d0
+          if (lon_180 < lon_min_180 ) lon_min_180 = lon_180
+          if (lon_180 > lon_max_180 ) lon_max_180 = lon_180
 
           !if (r < r_min ) r_min = r
           !if (r > r_max ) r_max = r
@@ -863,6 +872,15 @@
   ! limits latitude to [-90.0,90.0]
   if (lat_min < -90.d0 ) lat_min = -90.d0
   if (lat_max > 90.d0 ) lat_max = 90.d0
+
+  ! picks narrower longitude span (handles prime-meridian 0/360 wrap: lon_min > lon_max)
+  if ((lon_max_180 - lon_min_180) < (lon_max_0 - lon_min_0)) then
+    lon_min = lon_min_180
+    lon_max = lon_max_180
+  else
+    lon_min = lon_min_0
+    lon_max = lon_max_0
+  endif
 
   ! limits longitude to [0.0,360.0]
   if (lon_min < 0.d0 ) lon_min = lon_min + 360.d0
