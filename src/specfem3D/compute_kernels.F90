@@ -191,7 +191,6 @@
 
         ! computes fully anisotropic kernel cijkl_kl
         DO_LOOP_IJK
-
           iglob = ibool_crust_mantle(INDEX_IJK,ispec)
 
           ! fully anisotropic kernel
@@ -208,7 +207,6 @@
                                       b_eps_trace_over_3_loc_matrix(INDEX_IJK),b_epsilondev_loc)
 
           cijkl_kl_crust_mantle(:,INDEX_IJK,ispec) = cijkl_kl_crust_mantle(:,INDEX_IJK,ispec) + deltat_kl * prod(:)
-
         ENDDO_LOOP_IJK
       enddo
 !$OMP ENDDO
@@ -250,7 +248,6 @@
         endif
 
         DO_LOOP_IJK
-
           iglob = ibool_crust_mantle(INDEX_IJK,ispec)
 
           ! isotropic kernels
@@ -277,7 +274,6 @@
           alpha_kl_crust_mantle(INDEX_IJK,ispec) = alpha_kl_crust_mantle(INDEX_IJK,ispec) &
              + deltat_kl * (9 * eps_trace_over_3_crust_mantle(INDEX_IJK,ispec) &
                            * b_eps_trace_over_3_loc_matrix(INDEX_IJK))
-
         ENDDO_LOOP_IJK
 
       enddo
@@ -385,13 +381,11 @@
 
       ! loads local "acceleration"/"displacement"
       DO_LOOP_IJK
-
         iglob = ibool_outer_core(INDEX_IJK,ispec)
 
         ! local element values
         dummy_loc(INDEX_IJK) = accel_outer_core(iglob)
         b_dummy_loc(INDEX_IJK) = b_displ_outer_core(iglob)
-
       ENDDO_LOOP_IJK
 
       do k = 1, NGLLZ
@@ -529,7 +523,6 @@
     do ispec = 1, NSPEC_OUTER_CORE
 
       DO_LOOP_IJK
-
         ! global index
         iglob = ibool_outer_core(INDEX_IJK,ispec)
 
@@ -546,7 +539,6 @@
         b_div_displ =  kappal * b_accel_outer_core(iglob)
 
         alpha_kl_outer_core(INDEX_IJK,ispec) = alpha_kl_outer_core(INDEX_IJK,ispec) + deltat_kl * div_displ * b_div_displ
-
       ENDDO_LOOP_IJK
 
     enddo
@@ -665,7 +657,6 @@
                  + (epsilondev_loc(1)+epsilondev_loc(2)) * (b_epsilondev_loc(1)+b_epsilondev_loc(2)) &
                  + 2 * (epsilondev_loc(3)*b_epsilondev_loc(3) + epsilondev_loc(4)*b_epsilondev_loc(4) + &
                   epsilondev_loc(5)*b_epsilondev_loc(5)) )
-
             enddo
           enddo
         enddo
@@ -806,7 +797,6 @@
 
         ! computes fully anisotropic kernel cijkl_kl
         DO_LOOP_IJK
-
           iglob = ibool_inner_core(INDEX_IJK,ispec)
 
           epsilondev_loc(1) = epsilondev_xx_inner_core(INDEX_IJK,ispec)
@@ -844,7 +834,6 @@
           !   cijkl_kl(8) -> K_C55
           !   cijkl_kl(9) -> K_C66
           cijkl_kl_inner_core(:,INDEX_IJK,ispec) = cijkl_kl_inner_core(:,INDEX_IJK,ispec) + deltat_kl * prod_ic(:)
-
         ENDDO_LOOP_IJK
       enddo
 !$OMP ENDDO
@@ -885,7 +874,6 @@
 
         ! isotropic kernels
         DO_LOOP_IJK
-
           iglob = ibool_inner_core(INDEX_IJK,ispec)
 
           epsilondev_loc(1) = epsilondev_xx_inner_core(INDEX_IJK,ispec)
@@ -906,7 +894,6 @@
           alpha_kl_inner_core(INDEX_IJK,ispec) = alpha_kl_inner_core(INDEX_IJK,ispec) &
              + deltat_kl * (9 * eps_trace_over_3_inner_core(INDEX_IJK,ispec) * &
                              b_eps_trace_over_3_loc_matrix(INDEX_IJK))
-
         ENDDO_LOOP_IJK
 
       enddo
@@ -1173,7 +1160,6 @@
     do ispec = 1, NSPEC_CRUST_MANTLE
 
       DO_LOOP_IJK
-
         iglob = ibool_crust_mantle(INDEX_IJK,ispec)
 
         ! approximates Hessian
@@ -1182,7 +1168,6 @@
            + deltat_kl * (accel_crust_mantle(1,iglob) * b_accel_crust_mantle(1,iglob) &
                         + accel_crust_mantle(2,iglob) * b_accel_crust_mantle(2,iglob) &
                         + accel_crust_mantle(3,iglob) * b_accel_crust_mantle(3,iglob) )
-
       ENDDO_LOOP_IJK
 
     enddo
@@ -1193,7 +1178,7 @@
 
       call compute_gradient_crust_mantle(veloc_crust_mantle, NGLOB_CRUST_MANTLE, veloc_grad, ispec)
 
-      if ( USE_SOURCE_RECEIVER_Hessian ) then
+      if (USE_SOURCE_RECEIVER_Hessian) then
         ! if using source-receiver Hessian, calculate the velocity gradient of backward adjoint wavefield
         call compute_gradient_crust_mantle(b_veloc_crust_mantle, NGLOB_CRUST_MANTLE_ADJOINT, b_veloc_grad, ispec)
       else
@@ -1232,7 +1217,6 @@
             hess_rho_kl_crust_mantle(i, j, k, ispec) = hess_rho_kl_crust_mantle(i, j, k, ispec) + deltat_kl * hess_rho
             hess_kappa_kl_crust_mantle(i, j, k, ispec) = hess_kappa_kl_crust_mantle(i, j, k, ispec) + deltat_kl * hess_kappa
             hess_mu_kl_crust_mantle(i, j, k, ispec) = hess_mu_kl_crust_mantle(i, j, k, ispec) + deltat_kl * hess_mu
-
           enddo
         enddo
       enddo
@@ -1311,7 +1295,7 @@
             tempz2l = tempz2l + field(3, iglob) * hprime_yy(j, l)
           enddo
 
-          do l = 1, NGLLY
+          do l = 1, NGLLZ
             iglob = ibool_crust_mantle(i, j, l, ispec)
             tempx3l = tempx3l + field(1, iglob) * hprime_zz(k, l)
             tempy3l = tempy3l + field(2, iglob) * hprime_zz(k, l)
