@@ -2326,7 +2326,7 @@
   ! isotropic kernels
   call max_all_cr(maxval(rho_kl_inner_core),rho_max)
   call max_all_cr(maxval(alpha_kl_inner_core),alpha_max)
-  call max_all_cr(maxval(beta_kl_inner_core),alpha_max)
+  call max_all_cr(maxval(beta_kl_inner_core),beta_max)
 
   ! user output
   if (myrank == 0) then
@@ -2403,7 +2403,7 @@
   if (myrank == 0) then
     write(IMAIN,*) 'boundary kernels:'
     if (.not. SUPPRESS_CRUSTAL_MESH .and. HONOR_1D_SPHERICAL_MOHO) then
-      write(IMAIN,*) '  maximum value of rho kernel        = ',moho_max
+      write(IMAIN,*) '  maximum value of moho kernel       = ',moho_max
     endif
     write(IMAIN,*) '  maximum value of d400 kernel       = ',d400_max
     write(IMAIN,*) '  maximum value of d670 kernel       = ',d670_max
@@ -2439,7 +2439,7 @@
     write(IOUT) cmb_kl
     close(IOUT)
 
-    call create_name_database(prname,myrank,IREGION_OUTER_CORE,LOCAL_PATH)
+    call create_name_database(prname,myrank,IREGION_OUTER_CORE,LOCAL_TMP_PATH)
 
     open(unit=IOUT,file=trim(prname)//'ICB_kernel.bin',status='unknown',form='unformatted',action='write')
     write(IOUT) icb_kl
