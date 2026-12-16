@@ -51,7 +51,6 @@
 
   ! dump kernel arrays
   if (SIMULATION_TYPE == 3) then
-
     ! restores original reference moduli (before shifting and unrelaxing)
     call restore_original_moduli()
 
@@ -104,8 +103,7 @@
 
   subroutine restore_original_moduli()
 
-  use specfem_par
-  use specfem_par_crustmantle
+  use specfem_par, only: ATTENUATION_VAL
 
   implicit none
 
@@ -153,7 +151,7 @@
   implicit none
 
   ! local parameters
-  real(kind=CUSTOM_REAL) :: one_minus_sum_beta_use,minus_sum_beta,muvl,muhl
+  real(kind=CUSTOM_REAL) :: one_minus_sum_beta_use,minus_sum_beta,muvl,muhl,mul
 
   ! for rotations
   double precision :: g11,g12,g13,g14,g15,g16,g22,g23,g24,g25,g26, &
@@ -399,6 +397,7 @@
       endif
     ENDDO_LOOP_IJK
   enddo
+
   ! see prepare_elastic_elements:
   ! since we scale muv and c11,.. stores we must divide with this factor to use the relaxed moduli for the modulus defect
   ! calculation in updating the memory variables
@@ -411,6 +410,7 @@
     do ispec = 1,NSPEC_INNER_CORE
       ! exclude fictitious elements in central cube
       if (idoubling_inner_core(ispec) == IFLAG_IN_FICTITIOUS_CUBE) cycle
+
       ! isotropic element
       DO_LOOP_IJK
         ! precompute terms for attenuation if needed
@@ -420,12 +420,32 @@
           one_minus_sum_beta_use = one_minus_sum_beta_inner_core(1,1,1,ispec)
         endif
 
-        ! layer with no transverse isotropy, use kappav and muv
-        muvl = muvstore_inner_core(INDEX_IJK,ispec)
-        ! returns to the relaxed moduli Mu_r = Mu_u / [1 - sum(1 - tau_strain/tau_stress) ]
-        muvl = muvl / one_minus_sum_beta_use
-        ! stores relaxed shear moduli for kernel computations
-        muvstore_inner_core(INDEX_IJK,ispec) = muvl
+        ! zero-shift case
+        if (abs(one_minus_sum_beta_use) < TINYVAL) cycle
+
+        if (ANISOTROPIC_INNER_CORE_VAL) then
+          ! aniso inner core
+          minus_sum_beta = one_minus_sum_beta_use - 1.0_CUSTOM_REAL
+
+          ! restore unshifted c44 = muv
+          muvl = c44store_inner_core(INDEX_IJK,ispec) / one_minus_sum_beta_use
+          mul = muvl * minus_sum_beta
+
+          c11store_inner_core(INDEX_IJK,ispec) = c11store_inner_core(INDEX_IJK,ispec) - FOUR_THIRDS * mul
+          c12store_inner_core(INDEX_IJK,ispec) = c12store_inner_core(INDEX_IJK,ispec) + TWO_THIRDS * mul
+          c13store_inner_core(INDEX_IJK,ispec) = c13store_inner_core(INDEX_IJK,ispec) + TWO_THIRDS * mul
+          c33store_inner_core(INDEX_IJK,ispec) = c33store_inner_core(INDEX_IJK,ispec) - FOUR_THIRDS * mul
+          c44store_inner_core(INDEX_IJK,ispec) = muvl
+          muvstore_inner_core(INDEX_IJK,ispec) = muvl
+        else
+          ! isotropic inner core
+          ! layer with no transverse isotropy, use kappav and muv
+          muvl = muvstore_inner_core(INDEX_IJK,ispec)
+          ! returns to the relaxed moduli Mu_r = Mu_u / [1 - sum(1 - tau_strain/tau_stress) ]
+          muvl = muvl / one_minus_sum_beta_use
+          ! stores relaxed shear moduli for kernel computations
+          muvstore_inner_core(INDEX_IJK,ispec) = muvl
+        endif
       ENDDO_LOOP_IJK
     enddo
     ! note: we won't need to restores factor_common here.
