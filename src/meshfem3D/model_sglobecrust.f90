@@ -367,9 +367,9 @@
   integer, parameter :: NPHI = 20
 
   ! argument variables
-  double precision :: lat,lon
-  double precision,dimension(CRUST_NP) :: rho,thick,velp,vels
-  double precision,dimension(CRUST_NP,CRUST_NLO) :: crust_thickness,crust_vp,crust_vs,crust_rho
+  double precision, intent(in) :: lat,lon
+  double precision,dimension(CRUST_NP), intent(out) :: rho,thick,velp,vels
+  double precision,dimension(CRUST_NP,CRUST_NLO), intent(in) :: crust_thickness,crust_vp,crust_vs,crust_rho
 
   character(len=5) :: abbreviation(CRUST_NLA/2,CRUST_NLA)
 
@@ -389,6 +389,7 @@
   double precision :: rhol(CRUST_NP),thickl(CRUST_NP),velpl(CRUST_NP),velsl(CRUST_NP)
 
   double precision :: weightl,cap_degree
+  double precision :: latl,lonl
   double precision :: dist
   double precision :: h_sed
   integer :: i,icolat,ilon
@@ -403,18 +404,22 @@
     stop 'Error in latitude/longitude range in sglobecrust'
   endif
 
+  ! local values (might get changed slightly below)
+  latl = lat
+  lonl = lon
+
   ! makes sure lat/lon are within sglobecrust range
-  if (lat == 90.0d0) lat=89.9999d0
-  if (lat == -90.0d0) lat=-89.9999d0
-  if (lon == 180.0d0) lon=179.9999d0
-  if (lon == -180.0d0) lon=-179.9999d0
+  if (latl == 90.0d0) latl = 89.9999d0
+  if (latl == -90.0d0) latl = -89.9999d0
+  if (lonl == 180.0d0) lonl = 179.9999d0
+  if (lonl == -180.0d0) lonl = -179.9999d0
 
   ! sets up smoothing points based on cap smoothing
   cap_degree = CAP_SMOOTHING_DEGREE_DEFAULT
 
   ! checks if inside/outside of critical region for mesh stretching
   if (SMOOTH_CRUST_EVEN_MORE) then
-    dist = dsqrt( (lon-LON_CRITICAL_ANDES)**2 + (lat-LAT_CRITICAL_ANDES )**2 )
+    dist = dsqrt( (lonl - LON_CRITICAL_ANDES)**2 + (latl - LAT_CRITICAL_ANDES )**2 )
     if (dist < CRITICAL_RANGE) then
       ! increases cap smoothing degree
       ! scales between -1 at center and 0 at border
@@ -427,7 +432,7 @@
   endif
 
   ! gets smoothing points and weights
-  call smooth_weights_CAP_vardegree(lon,lat,xlon,xlat,weight,cap_degree,NTHETA,NPHI)
+  call smooth_weights_CAP_vardegree(lonl,latl,xlon,xlat,weight,cap_degree,NTHETA,NPHI)
 
   ! initializes
   velp(:) = ZERO
@@ -516,8 +521,7 @@
   integer, intent(in) :: ikey
   double precision, intent(out) :: rhtyp(CRUST_NP),thtp(CRUST_NP)
   double precision, intent(out) :: vptyp(CRUST_NP),vstyp(CRUST_NP)
-  double precision :: crust_thickness(CRUST_NP,CRUST_NLO),crust_vp(CRUST_NP,CRUST_NLO)
-  double precision :: crust_vs(CRUST_NP,CRUST_NLO),crust_rho(CRUST_NP,CRUST_NLO)
+  double precision, dimension(CRUST_NP,CRUST_NLO), intent(in) :: crust_thickness,crust_vp,crust_vs,crust_rho
 
   ! local variables
   integer :: i
@@ -545,8 +549,8 @@
   implicit none
 
 ! argument variables
-  double precision :: xlat,xlon
-  integer :: icolat,ilon
+  double precision, intent(in) :: xlat,xlon
+  integer, intent(out) :: icolat,ilon
 
   if (xlat > 90.0d0 .or. xlat < -90.0d0 .or. xlon > 180.0d0 .or. xlon < -180.0d0) &
     stop 'Error in latitude/longitude range in sglobecrust_icolat_ilon'

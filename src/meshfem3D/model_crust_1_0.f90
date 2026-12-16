@@ -467,8 +467,8 @@
   integer, parameter :: NPHI = 20
 
   ! argument variables
-  double precision :: lat,lon
-  double precision,dimension(CRUST_NP) :: rho,thick,velp,vels
+  double precision, intent(in) :: lat,lon
+  double precision, dimension(CRUST_NP), intent(out) :: rho,thick,velp,vels
 
   ! work-around to avoid Jacobian problems when stretching mesh elements;
   ! one could also try to slightly change the shape of the doubling element bricks (which cause the problem)...
@@ -485,6 +485,7 @@
   double precision :: rhol(CRUST_NP),thickl(CRUST_NP),velpl(CRUST_NP),velsl(CRUST_NP)
 
   double precision :: weightl,cap_degree
+  double precision :: latl,lonl
   double precision :: dist
   double precision :: h_sed
   integer :: i,icolat,ilon
@@ -495,18 +496,22 @@
     stop 'Error in latitude/longitude range in crust1.0'
   endif
 
+  ! local values (might get changed slightly below)
+  latl = lat
+  lonl = lon
+
   ! makes sure lat/lon are within crust1.0 range
-  if (lat == 90.0d0) lat = 89.9999d0
-  if (lat == -90.0d0) lat = -89.9999d0
-  if (lon == 180.0d0) lon = 179.9999d0
-  if (lon == -180.0d0) lon = -179.9999d0
+  if (latl == 90.0d0) latl = 89.9999d0
+  if (latl == -90.0d0) latl = -89.9999d0
+  if (lonl == 180.0d0) lonl = 179.9999d0
+  if (lonl == -180.0d0) lonl = -179.9999d0
 
   ! sets up smoothing points based on cap smoothing
   cap_degree = CAP_SMOOTHING_DEGREE_DEFAULT
 
   ! checks if inside/outside of critical region for mesh stretching
   if (SMOOTH_CRUST_EVEN_MORE) then
-    dist = dsqrt( (lon-LON_CRITICAL_ANDES)**2 + (lat-LAT_CRITICAL_ANDES )**2 )
+    dist = dsqrt( (lonl-LON_CRITICAL_ANDES)**2 + (latl-LAT_CRITICAL_ANDES )**2 )
     if (dist < CRITICAL_RANGE) then
       ! increases cap smoothing degree
       ! scales between -1 at center and 0 at border
@@ -519,7 +524,7 @@
   endif
 
   ! gets smoothing points and weights
-  call smooth_weights_CAP_vardegree(lon,lat,xlon,xlat,weight,cap_degree,NTHETA,NPHI)
+  call smooth_weights_CAP_vardegree(lonl,latl,xlon,xlat,weight,cap_degree,NTHETA,NPHI)
 
   ! initializes
   velp(:) = ZERO
