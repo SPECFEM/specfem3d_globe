@@ -579,8 +579,9 @@
           dKdx(3,3) = xizl*temp1(3) + etazl*temp2(3) + gammazl*temp3(3)
 
           ! ----- extra boundary kernel contribution for F-S ------
-          b_kl_2(i,j) = dKdx(1,1) + dKdx(2,2) + dKdx(3,3) + &
-                     dot_product( normal(:),matmul(dKdx(:,:),normal(:)) )
+          ! surface divergence needs to subtract normal component: div_surf(K) = div(K) - n \cdot [ div(K) \cdot n ]
+          b_kl_2(i,j) = dKdx(1,1) + dKdx(2,2) + dKdx(3,3) &
+                        - dot_product( normal(:),matmul(dKdx(:,:),normal(:)) )
           enddo
         enddo
 
