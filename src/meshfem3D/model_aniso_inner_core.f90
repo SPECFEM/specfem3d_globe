@@ -291,7 +291,7 @@
   vpv = sqrt(c33/rho)
   vph = sqrt(c11/rho)
   vsv = sqrt(c44/rho)
-  vsh = sqrt((c11-c12)/rho)
+  vsh = sqrt(0.5d0*(c11-c12)/rho)
   eta_aniso = c13/(c11 - 2.d0*c44)
 
   end subroutine model_aniso_inner_core

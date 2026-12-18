@@ -76,7 +76,7 @@
   double precision :: dx,dy,dz
   double precision :: distmin_squared,dist_squared
 
-  logical :: target_located
+  logical :: target_located,in_lon
 
   ! nodes search
   double precision,dimension(3) :: xyz_target
@@ -117,8 +117,14 @@
   if (lon > 360.d0) lon = lon - 360.d0
 
   ! checks if receiver in this slice
-  if (lat >= lat_min .and. lat <= lat_max .and. &
-      lon >= lon_min .and. lon <= lon_max) then
+  ! longitude range might wrap-around meridian
+  if (lon_min <= lon_max) then
+    in_lon = (lon >= lon_min .and. lon <= lon_max)
+  else
+    in_lon = (lon >= lon_min .or. lon <= lon_max)
+  endif
+
+  if (lat >= lat_min .and. lat <= lat_max .and. in_lon) then
     target_located = .true.
   else
     target_located = .false.
@@ -134,8 +140,8 @@
     ! returns initial guess point
     iglob = ibool(ix_initial_guess,iy_initial_guess,iz_initial_guess,ispec_selected)
     x = dble(xstore(iglob))
-    y = dble(xstore(iglob))
-    z = dble(xstore(iglob))
+    y = dble(ystore(iglob))
+    z = dble(zstore(iglob))
 
     ! compute final distance between asked and found (converted to km)
     dx = x_target-x

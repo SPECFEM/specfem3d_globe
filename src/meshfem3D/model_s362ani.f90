@@ -1156,20 +1156,22 @@
   if (numcoe > maxcoe ) stop 'Error: numcoe > maxver in splcon() routine'
 
   do iver = 1,numcoe
-    if (abs(xlat - verlat(iver)) < 2.*verrad(iver)) then
+    if (abs(xlat - verlat(iver)) < 2.d0 * verrad(iver)) then
       ver8 = DEGREES_TO_RADIANS*(verlat(iver))
       xla8 = DEGREES_TO_RADIANS*(xlat)
       dd(iver) = sin(ver8)*sin(xla8) + cos(ver8)*cos(xla8)* cos(DEGREES_TO_RADIANS*(xlon-verlon(iver)))
+      ! makes sure dd(iver) remains in [-1,1] to avoid issues with arc-cosine function next
+      dd(iver) = max(-1.0d0, min(1.0d0, dd(iver)))
       dd(iver) = acos(dd(iver)) * RADIANS_TO_DEGREES
     else
       ! acos can never be negative, thus use -1 to mark "invalid"
-      dd(iver) = -1.0
+      dd(iver) = -1.d0
     endif
   enddo
 
   ncon = 0
   do iver = 1,numcoe
-    if (dd(iver) >= 0.0 .and. .not. (dd(iver) > (verrad(iver))*2.d0)) then
+    if (dd(iver) >= 0.d0 .and. .not. (dd(iver) > (verrad(iver))*2.d0)) then
       ncon = ncon + 1
 
       ! added this safety test
@@ -1179,9 +1181,9 @@
       rn = dd(iver)/verrad(iver)
       dr = rn - 1.d0
       if (rn <= 1.d0) then
-        con(ncon) = real( (0.75d0*rn-1.5d0)*(rn**2)+1.d0 ,kind=4)
+        con(ncon) = real( (0.75d0 * rn - 1.5d0) * (rn**2) + 1.d0 ,kind=4)
       else if (rn > 1.d0) then
-        con(ncon) = real( ((-0.25d0*dr+0.75d0)*dr-0.75d0)*dr+0.25d0 ,kind=4)
+        con(ncon) = real( ((-0.25d0 * dr + 0.75d0) * dr - 0.75d0) * dr + 0.25d0 ,kind=4)
       else
         con(ncon) = 0.0
       endif

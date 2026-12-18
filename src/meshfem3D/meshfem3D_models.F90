@@ -823,18 +823,14 @@
           xrad = sngl(r_used*R_PLANET_KM)
           call model_s362ani_subshsv(xcolat,xlon,xrad,xdvsh,xdvsv,xdvph,xdvpv)
 
-          if (TRANSVERSE_ISOTROPY) then
-            ! tiso perturbation
-            vpv = vpv*(1.0d0+dble(xdvpv))
-            vph = vph*(1.0d0+dble(xdvph))
-            vsv = vsv*(1.0d0+dble(xdvsv))
-            vsh = vsh*(1.0d0+dble(xdvsh))
-          else
-            ! isotropic model
-            vpv = vpv+xdvpv
-            vph = vph+xdvph
-            vsv = vsv+xdvsv
-            vsh = vsh+xdvsh
+          ! applies relative perturbations
+          vpv = vpv*(1.0d0+dble(xdvpv))
+          vph = vph*(1.0d0+dble(xdvph))
+          vsv = vsv*(1.0d0+dble(xdvsv))
+          vsh = vsh*(1.0d0+dble(xdvsh))
+
+          ! isotropic model
+          if (.not. TRANSVERSE_ISOTROPY) then
             ! isotropic average (considers anisotropic parameterization eta,vsv,vsh,vpv,vph)
             vp = sqrt(((8.d0+4.d0*eta_aniso)*vph*vph + 3.d0*vpv*vpv &
                       + (8.d0 - 8.d0*eta_aniso)*vsv*vsv)/15.d0)
@@ -930,21 +926,15 @@
           call model_berkeley_shsv(r_used,theta,phi,vpv,vph,vsv,vsh,rho, &
                                    dvsh,dvsv,dvph,dvpv,drho,eta_aniso,iregion_code,CRUSTAL)
 
-          ! updates velocities from reference model
-          if (TRANSVERSE_ISOTROPY) then
-            ! tiso perturbation
-            vpv = vpv*(1.0d0+dvpv)
-            vph = vph*(1.0d0+dvph)
-            vsv = vsv*(1.0d0+dvsv)
-            vsh = vsh*(1.0d0+dvsh)
-            rho = rho*(1.0d0+drho)
-          else
-            ! isotropic model
-            vpv = vpv+dvpv
-            vph = vph+dvph
-            vsv = vsv+dvsv
-            vsh = vsh+dvsh
-            rho = rho*(1.0d0+drho)
+          ! updates velocities from reference model (using relative perturbations)
+          vpv = vpv*(1.0d0+dvpv)
+          vph = vph*(1.0d0+dvph)
+          vsv = vsv*(1.0d0+dvsv)
+          vsh = vsh*(1.0d0+dvsh)
+          rho = rho*(1.0d0+drho)
+
+          ! isotropic model
+          if (.not. TRANSVERSE_ISOTROPY) then
             ! isotropic average (considers anisotropic parameterization eta,vsv,vsh,vpv,vph)
             vp = sqrt(((8.d0+4.d0*eta_aniso)*vph*vph + 3.d0*vpv*vpv &
                       + (8.d0 - 8.d0*eta_aniso)*vsv*vsv)/15.d0)
@@ -955,7 +945,6 @@
             vsv = vs
             vsh = vs
             eta_aniso = 1.0d0
-            rho = rho*(1.0d0+drho)
           endif
 
         case (THREE_D_MODEL_BERKELEY_AZIM)
@@ -1001,7 +990,7 @@
       ! adds hetergeneous perturbations (isotropic)
       call model_heterogen_mantle(ispec,i,j,k,r_used,theta,phi,dvs,dvp,drho)
       vpv = vpv*(1.0d0+dvp)
-      vph = vpv*(1.0d0+dvp)
+      vph = vph*(1.0d0+dvp)
       vsv = vsv*(1.0d0+dvs)
       vsh = vsh*(1.0d0+dvs)
       rho = rho*(1.0d0+drho)

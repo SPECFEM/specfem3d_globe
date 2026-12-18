@@ -812,6 +812,17 @@
     REFERENCE_1D_MODEL = REFERENCE_MODEL_SEMUCB   ! uses berkeley 1D reference
     REFERENCE_CRUSTAL_MODEL = ICRUST_BERKELEY     ! uses berkeley crust
 
+  case('semucb_a3d_iso')
+    ! SEMUCB Berkeley model with isotropic parameters
+    CASE_3D = .true.                              ! moho stretching
+    CRUSTAL = .true.                              ! berkeley crustal model will be used
+    ONE_CRUST = .true.
+    TRANSVERSE_ISOTROPY = .false.                 ! uses isotropic parameterization
+    MODEL_3D_MANTLE_PERTUBATIONS = .true.         ! uses 3d mantle perturbations
+    THREE_D_MODEL = THREE_D_MODEL_BERKELEY
+    REFERENCE_1D_MODEL = REFERENCE_MODEL_SEMUCB   ! uses berkeley 1D reference
+    REFERENCE_CRUSTAL_MODEL = ICRUST_BERKELEY     ! uses berkeley crust
+
   case('semucb_a3d_azim')
     ! Berkeley model with radial and azimuthal anisotropy (Gc,Gs only)
     CASE_3D = .true.                              ! moho stretching

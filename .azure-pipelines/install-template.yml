@@ -202,7 +202,7 @@ steps:
         sudo apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/${UBUNTU_VERSION}/${CUDA_OS}/3bf863cc.pub
       fi
       echo
-      
+
       if [ "${CUDA_VERSION}" == "13.2.1-1" ]; then
         wget https://developer.download.nvidia.com/compute/cuda/repos/${UBUNTU_VERSION}/${CUDA_OS}/cuda-keyring_1.1-1_all.deb
         sudo dpkg -i cuda-keyring_1.1-1_all.deb
@@ -231,7 +231,7 @@ steps:
         sudo add-apt-repository "deb https://developer.download.nvidia.com/compute/cuda/repos/${UBUNTU_VERSION}/${CUDA_OS}/ /"
       fi
       #echo
-      
+
       # update
       echo "Updating libraries"
       sudo apt-get update -qq

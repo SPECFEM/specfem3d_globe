@@ -51,8 +51,6 @@
   real(kind=CUSTOM_REAL), parameter :: HUGEVAL_REAL = real(HUGEVAL,kind=CUSTOM_REAL)
   real(kind=CUSTOM_REAL),save :: min_410 = HUGEVAL_REAL,max_410 = - HUGEVAL_REAL
   real(kind=CUSTOM_REAL),save :: min_650 = HUGEVAL_REAL,max_650 = - HUGEVAL_REAL
-  real(kind=CUSTOM_REAL) :: min_410_all,max_410_all
-  real(kind=CUSTOM_REAL) :: min_650_all,max_650_all
 
 ! note: adding topography to 410 and 660 strongly affects PcP, PKiKP, etc. phases,
 !       we leave it in and check whether the stretching makes simulation unstable
@@ -124,21 +122,11 @@
 
   ! debug
   if (DEBUG_STATISTICS) then
-    ! collects min/max on main
-    call min_all_cr(min_410,min_410_all)
-    call max_all_cr(max_410,max_410_all)
-    call min_all_cr(min_650,min_650_all)
-    call max_all_cr(max_650,max_650_all)
-    if (myrank == 0) then
-      if (r <= R220/R_PLANET .and. r >= R771/R_PLANET) then
-        print *,'add_topography_410_650: min/max_410 = ',min_410_all,max_410_all,'min/max_650 = ',min_650_all,max_650_all
-      endif
+    if (r <= R220/R_PLANET .and. r >= R771/R_PLANET) then
+      print *,myrank,'add_topography_410_650: min/max_410 = ',min_410,max_410,'min/max_650 = ',min_650,max_650
+      print *,myrank,'add_topography_410_650: depth = ',(1.d0 - r)*(R_PLANET/1000.d0), &
+              ' 410-km = ',topo410out,' 650-km = ',topo650out
     endif
-    !if (r <= R220/R_PLANET .and. r >= R771/R_PLANET) then
-    !  print *,myrank,'add_topography_410_650: min/max_410 = ',min_410,max_410,'min/max_650 = ',min_650,max_650
-    !  print *,myrank,'add_topography_410_650: depth = ',(1.d0 - r)*(R_PLANET/1000.d0), &
-    !          ' 410-km = ',topo410out,' 650-km = ',topo650out
-    !endif
   endif
 
   end subroutine add_topography_410_650

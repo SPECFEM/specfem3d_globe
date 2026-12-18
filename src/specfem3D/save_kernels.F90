@@ -51,7 +51,6 @@
 
   ! dump kernel arrays
   if (SIMULATION_TYPE == 3) then
-
     ! restores original reference moduli (before shifting and unrelaxing)
     call restore_original_moduli()
 
@@ -104,8 +103,7 @@
 
   subroutine restore_original_moduli()
 
-  use specfem_par
-  use specfem_par_crustmantle
+  use specfem_par, only: ATTENUATION_VAL
 
   implicit none
 
@@ -153,7 +151,7 @@
   implicit none
 
   ! local parameters
-  real(kind=CUSTOM_REAL) :: one_minus_sum_beta_use,minus_sum_beta,muvl,muhl
+  real(kind=CUSTOM_REAL) :: one_minus_sum_beta_use,minus_sum_beta,muvl,muhl,mul
 
   ! for rotations
   double precision :: g11,g12,g13,g14,g15,g16,g22,g23,g24,g25,g26, &
@@ -399,6 +397,7 @@
       endif
     ENDDO_LOOP_IJK
   enddo
+
   ! see prepare_elastic_elements:
   ! since we scale muv and c11,.. stores we must divide with this factor to use the relaxed moduli for the modulus defect
   ! calculation in updating the memory variables
@@ -411,6 +410,7 @@
     do ispec = 1,NSPEC_INNER_CORE
       ! exclude fictitious elements in central cube
       if (idoubling_inner_core(ispec) == IFLAG_IN_FICTITIOUS_CUBE) cycle
+
       ! isotropic element
       DO_LOOP_IJK
         ! precompute terms for attenuation if needed
@@ -420,12 +420,32 @@
           one_minus_sum_beta_use = one_minus_sum_beta_inner_core(1,1,1,ispec)
         endif
 
-        ! layer with no transverse isotropy, use kappav and muv
-        muvl = muvstore_inner_core(INDEX_IJK,ispec)
-        ! returns to the relaxed moduli Mu_r = Mu_u / [1 - sum(1 - tau_strain/tau_stress) ]
-        muvl = muvl / one_minus_sum_beta_use
-        ! stores relaxed shear moduli for kernel computations
-        muvstore_inner_core(INDEX_IJK,ispec) = muvl
+        ! zero-shift case
+        if (abs(one_minus_sum_beta_use) < TINYVAL) cycle
+
+        if (ANISOTROPIC_INNER_CORE_VAL) then
+          ! aniso inner core
+          minus_sum_beta = one_minus_sum_beta_use - 1.0_CUSTOM_REAL
+
+          ! restore unshifted c44 = muv
+          muvl = c44store_inner_core(INDEX_IJK,ispec) / one_minus_sum_beta_use
+          mul = muvl * minus_sum_beta
+
+          c11store_inner_core(INDEX_IJK,ispec) = c11store_inner_core(INDEX_IJK,ispec) - FOUR_THIRDS * mul
+          c12store_inner_core(INDEX_IJK,ispec) = c12store_inner_core(INDEX_IJK,ispec) + TWO_THIRDS * mul
+          c13store_inner_core(INDEX_IJK,ispec) = c13store_inner_core(INDEX_IJK,ispec) + TWO_THIRDS * mul
+          c33store_inner_core(INDEX_IJK,ispec) = c33store_inner_core(INDEX_IJK,ispec) - FOUR_THIRDS * mul
+          c44store_inner_core(INDEX_IJK,ispec) = muvl
+          muvstore_inner_core(INDEX_IJK,ispec) = muvl
+        else
+          ! isotropic inner core
+          ! layer with no transverse isotropy, use kappav and muv
+          muvl = muvstore_inner_core(INDEX_IJK,ispec)
+          ! returns to the relaxed moduli Mu_r = Mu_u / [1 - sum(1 - tau_strain/tau_stress) ]
+          muvl = muvl / one_minus_sum_beta_use
+          ! stores relaxed shear moduli for kernel computations
+          muvstore_inner_core(INDEX_IJK,ispec) = muvl
+        endif
       ENDDO_LOOP_IJK
     enddo
     ! note: we won't need to restores factor_common here.
@@ -1936,7 +1956,7 @@
   ! anisotropic kernels
   real(kind=CUSTOM_REAL) :: scale_kl_ani,scale_kl_rho,scaleval,scale_GPa
   real(kind=CUSTOM_REAL) :: A,C,F,L,N
-  real(kind=CUSTOM_REAL) :: muvl,muhl,kappavl,eta ! kappahl
+  real(kind=CUSTOM_REAL) :: muvl,muhl,kappavl,eta  !kappahl
   real(kind=CUSTOM_REAL) :: rhonotprime_kl
   real(kind=CUSTOM_REAL) :: K_C11,K_C12,K_C13,K_C22,K_C23,K_C33,K_C44,K_C55,K_C66
   real(kind=CUSTOM_REAL), dimension(5) :: an_kl
@@ -2102,6 +2122,7 @@
               N = 0.5_CUSTOM_REAL * (c11store_inner_core(i,j,k,ispec) - c12store_inner_core(i,j,k,ispec))
               L = c44store_inner_core(i,j,k,ispec)
               F = c13store_inner_core(i,j,k,ispec)
+              eta = F / (A - 2._CUSTOM_REAL * L)
 
               ! K_rho (primary kernel, for a parameterization (A,C,L,N,F,rho) )
               rhonotprime_kl = rhol * rho_kl_inner_core(i,j,k,ispec) / scale_kl_rho
@@ -2146,7 +2167,6 @@
               kappavl = C - FOUR_THIRDS * L
               !kappahl = A - FOUR_THIRDS * N  ! not used - bulk c parameterization assumes kappah == kappav
               kappal = kappavl
-              eta = F / (A - 2._CUSTOM_REAL * L)
 
               betav_sq = muvl / rhol
               betah_sq = muhl / rhol
@@ -2306,7 +2326,7 @@
   ! isotropic kernels
   call max_all_cr(maxval(rho_kl_inner_core),rho_max)
   call max_all_cr(maxval(alpha_kl_inner_core),alpha_max)
-  call max_all_cr(maxval(beta_kl_inner_core),alpha_max)
+  call max_all_cr(maxval(beta_kl_inner_core),beta_max)
 
   ! user output
   if (myrank == 0) then
@@ -2383,7 +2403,7 @@
   if (myrank == 0) then
     write(IMAIN,*) 'boundary kernels:'
     if (.not. SUPPRESS_CRUSTAL_MESH .and. HONOR_1D_SPHERICAL_MOHO) then
-      write(IMAIN,*) '  maximum value of rho kernel        = ',moho_max
+      write(IMAIN,*) '  maximum value of moho kernel       = ',moho_max
     endif
     write(IMAIN,*) '  maximum value of d400 kernel       = ',d400_max
     write(IMAIN,*) '  maximum value of d670 kernel       = ',d670_max
@@ -2419,7 +2439,7 @@
     write(IOUT) cmb_kl
     close(IOUT)
 
-    call create_name_database(prname,myrank,IREGION_OUTER_CORE,LOCAL_PATH)
+    call create_name_database(prname,myrank,IREGION_OUTER_CORE,LOCAL_TMP_PATH)
 
     open(unit=IOUT,file=trim(prname)//'ICB_kernel.bin',status='unknown',form='unformatted',action='write')
     write(IOUT) icb_kl

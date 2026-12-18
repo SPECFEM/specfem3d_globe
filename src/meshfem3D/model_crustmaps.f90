@@ -510,7 +510,7 @@
     ! by default uses CAP smoothing with crustmap resolution, e.g. 1/4 degree
     cap_degree = 1.d0 / CRUSTMAP_RESOLUTION
     ! gets smoothing points and weights
-    call smooth_weights_CAP_vardegree(lon,lat,xlon,xlat,weight,cap_degree,NTHETA,NPHI)
+    call smooth_weights_CAP_vardegree(lon_used,lat_used,xlon,xlat,weight,cap_degree,NTHETA,NPHI)
     num_points = NTHETA*NPHI
 
   case (IPLANET_EARTH)
@@ -675,11 +675,14 @@
   implicit none
 
   ! argument variables
-  double precision weightup,weightleft
-  double precision lat,lng, xlng
-  double precision buffer
-  integer iupcolat
-  integer ileftlng
+  double precision, intent(in) :: lat,lng
+  integer, intent(out) :: iupcolat
+  integer, intent(out) :: ileftlng
+  double precision, intent(out) :: weightup,weightleft
+
+  ! local parameters
+  double precision :: xlng
+  double precision :: buffer
 
   if (lat > 90.0d0 .or. lat < -90.0d0 .or. lng > 180.0d0 .or. lng < -180.0d0) &
     stop 'Error in latitude/longitude range in ibilinearmap'
